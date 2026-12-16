@@ -26,12 +26,12 @@ export function paintCone(ctx, L, guard) {
   for (const p of cone.points) ctx.lineTo(L.ox + p.x * s, L.oy + p.y * s);
   ctx.closePath();
   const grad = ctx.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-  grad.addColorStop(0, `rgba(${r},${g},${b},0.5)`);
-  grad.addColorStop(0.7, `rgba(${r},${g},${b},0.24)`);
-  grad.addColorStop(1, `rgba(${r},${g},${b},0.1)`);
+  grad.addColorStop(0, `rgba(${r},${g},${b},0.62)`);
+  grad.addColorStop(0.7, `rgba(${r},${g},${b},0.32)`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0.14)`);
   ctx.fillStyle = grad;
   ctx.fill();
-  ctx.strokeStyle = `rgba(${r},${g},${b},0.85)`;
-  ctx.lineWidth = Math.max(1.2, s * 0.07);
+  ctx.strokeStyle = `rgba(${r},${g},${b},0.95)`;
+  ctx.lineWidth = Math.max(1.5, s * 0.09);
   ctx.stroke();
 }

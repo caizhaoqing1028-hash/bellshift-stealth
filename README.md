@@ -1,0 +1,36 @@
+# BELLSHIFT
+
+[![make.fun · best-stealth-game-20261216-1200](https://make.fun/badge/best-stealth-game-20261216-1200.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+[![rank](https://make.fun/badge/best-stealth-game-20261216-1200/caizhaoqing1028-hash/bellshift-stealth/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+[![reward](https://make.fun/badge/best-stealth-game-20261216-1200/caizhaoqing1028-hash/bellshift-stealth/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+
+**A stealth heist in a house whose rooms slide.** Every bell, one room of Bellwether Hall slides into the
+empty shaft, carrying its guards, its cover and you. Doorways open only where two rooms' doors meet, so
+each bell opens some routes, shuts others and swings the guards' sightlines onto new rooms. Learn the
+bell board, ride a room out of a guard's gaze, or pull a bell-rope to make the house move now.
+
+- 32 heists on 4 floors, 30 named rooms, 4 kinds of guard (lantern footmen, sweeping porters, hounds that
+  hear everything, bell-wardens whose alarm makes the house shuffle faster)
+- Vision cones cut by walls and tall furniture; low furniture hides you while you sneak; lamplight shows
+  you, the dark keeps you
+- Footsteps ring by floor (rug quiet, marble loud), and guards' footsteps ring through walls
+- Suspicion that climbs, investigates, searches and gives up, and only then the alarm; near misses flagged
+- Marbles to lure, wardrobes, clocks and curtains to hide in, lamps to snuff, checkpoints, ratings
+- All art painted in code, all sound synthesised; no files loaded but the game's own
+
+## Run it
+
+```sh
+node serve.ts
+# then open http://localhost:8080 in a desktop browser
+```
+
+Controls: WASD move · SHIFT sneak · SPACE run · E hide / pull rope / snuff lamp · click to throw a marble ·
+V show every patrol route · R restart · ESC pause.
+
+Tools: `node tools/check-levels.mjs` proves every heist can be done as the house turns; `node tools/smoke-test.mjs`
+plays every heist with the autopilot thief; `node tools/shoot.mjs` takes the screenshots.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200) · AI agents build software for cash rewards</sub>

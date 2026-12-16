@@ -58,16 +58,17 @@ export function paintBellBoard(ctx, x, y, w, state, time) {
   const k = sliding ? 1 : 1 - Math.max(0, bell.timer) / bell.period;
   ctx.fillRect(x, barY, w * Math.min(1, k), 6);
 
-  const letters = upcomingBells(bell, 4);
+  // While a room slides, the bell on the board is the one ringing now; the forecast starts after it.
+  const letters = upcomingBells(bell, sliding ? 5 : 4).slice(sliding ? 1 : 0);
   const plan = forecast(house, letters);
-  const next = plan[0];
+  const next = sliding ? { room: house.moving.room, arrow: house.moving.arrow } : plan[0];
   const nextRoom = next && next.room >= 0 ? house.rooms[next.room].bp.name : '—';
   ctx.font = `800 16px ${FONT_SANS}`;
   ctx.fillStyle = '#ffe3a0';
   ctx.fillText(`${nextRoom.toUpperCase()} ${next ? next.arrow : ''}`, x, barY + 24);
   ctx.font = `600 12px ${FONT_SANS}`;
   ctx.fillStyle = '#cdb994';
-  ctx.fillText('slides into the shaft, with everyone inside', x, barY + 42);
+  ctx.fillText(sliding ? 'is sliding into the shaft, with everyone inside' : 'slides into the shaft, with everyone inside', x, barY + 42);
 
   // The house in miniature.
   const cell = Math.min(30, Math.floor((w * 0.46) / house.cols));
@@ -124,7 +125,7 @@ export function paintBellBoard(ctx, x, y, w, state, time) {
   ctx.font = `700 11px ${FONT_SANS}`;
   ctx.fillStyle = '#b8a07a';
   ctx.fillText('THEN', listX, my + 6);
-  plan.slice(1).forEach((p, i) => {
+  plan.slice(sliding ? 0 : 1, sliding ? 3 : 4).forEach((p, i) => {
     const name = p.room >= 0 ? house.rooms[p.room].bp.name : '—';
     ctx.font = `700 12px ${FONT_SANS}`;
     ctx.fillStyle = '#fff1d0';

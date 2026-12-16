@@ -3,24 +3,25 @@
 // every guard looks, listens and moves, marbles land, loot is taken, and what happened is returned as
 // events for the screen and the sound to show.
 
-import { TEMPLATE_BY_ID } from '../levels/roomTemplates.js';
-import { ROOM, T_GATE } from '../world/roomBlueprint.js';
 import { advanceSlide, createHouse, landSlide, planSlide, slideRoomIntoShaft } from '../world/slidingHouse.js';
 import { SLIDE_SECONDS, bellLanded, createBell, hurryBell, nextBellLetter, stepBell } from '../world/bellSchedule.js';
 import { parseGate } from '../world/doorways.js';
-import { buildTileGrid, evictFromShutDoor, gateCentre, gateTiles, spaceFor } from '../world/tileGrid.js';
-import { bakeLampPools, lampWithinReach, lightLevelAt, snuffLamp } from '../world/lightAndShadow.js';
-import { createGuard } from '../guards/household.js';
+import { castVisionCone } from '../guards/visionCone.js';
 import { houseAlert, updateGuard } from '../guards/suspicionAndAlarm.js';
 import { makeNoise } from '../guards/hearing.js';
-import { createThief, moveThief } from '../player/thief.js';
 import { guardFootsteps, thiefFootsteps } from '../player/footsteps.js';
 import { climbIn, climbOut, followHidingPlace, hidingPlaceNear } from '../player/hidingPlaces.js';
 import { throwMarble, updateMarbles } from '../items/marbles.js';
-import { collectPickups, placeTreasure, takePickups } from '../items/treasureAndSilver.js';
 import { bellRopeNear, pullBellRope } from '../items/bellRopes.js';
+import { collectPickups, placeTreasure, takePickups } from '../items/treasureAndSilver.js';
 import { loadCheckpoint, saveCheckpoint } from './checkpoints.js';
 import { scoreHeist } from './scoring.js';
+import { TEMPLATE_BY_ID } from '../levels/roomTemplates.js';
+import { ROOM, T_GATE } from '../world/roomBlueprint.js';
+import { buildTileGrid, evictFromShutDoor, gateCentre, gateTiles, spaceFor } from '../world/tileGrid.js';
+import { bakeLampPools, lampWithinReach, lightLevelAt, snuffLamp } from '../world/lightAndShadow.js';
+import { createGuard } from '../guards/household.js';
+import { createThief, moveThief } from '../player/thief.js';
 import { createRng } from '../core/rng.js';
 
 function seedOf(text) {
@@ -33,6 +34,8 @@ export function rebuildGrid(state) {
   state.gridCount = (state.gridCount ?? 0) + 1;
   state.grid = buildTileGrid(state.house, state.gates);
   state.grid.version = state.gridCount;
+  // Doors just opened or shut: every gaze is recast at once, so no cone looks through a closed door.
+  for (const guard of state.guards ?? []) castVisionCone(state, guard);
 }
 
 function buildWorld(state, level) {
@@ -61,7 +64,7 @@ export function createHeist(level) {
     banners: [],
     marbles: [],
     clinks: [],
-    stats: { time: 0, alarms: 0, nearMisses: 0, caught: 0, silver: 0, silverTotal: 0 },
+    stats: { time: 0, alarms: 0, nearMisses: 0, caught: 0, silver: 0, silverTotal: 0, rides: 0 },
     status: 'play',
     statusTimer: 0,
     stirUntil: 0,
@@ -89,6 +92,7 @@ function markRiders(state, room) {
   const inside = (b) => b.x >= room.x && b.y >= room.y && b.x < room.x + ROOM && b.y < room.y + ROOM;
   for (const body of bodies(state)) body.riding = inside(body);
   if (state.player.hiding && state.player.hiding.room === room.index) state.player.riding = true;
+  if (state.player.riding) state.stats.rides += 1;
 }
 
 function evictAll(state) {
@@ -177,6 +181,16 @@ function actForThief(state, intent, dt) {
   if (intent.interact) interact(state);
   if (intent.throwAt) throwMarble(state, intent.throwAt.x, intent.throwAt.y);
   thief.light = thief.hiding ? 0 : lightLevelAt(state, thief.x, thief.y);
+}
+
+/** The thief's route, a point every fifth of a second, marked where the house carried them. */
+function recordTrail(state) {
+  if (!state.trail) state.trail = [];
+  if (state.time - (state.trailAt ?? -1) < 0.2) return;
+  state.trailAt = state.time;
+  const thief = state.player;
+  state.trail.push({ x: thief.x, y: thief.y, riding: thief.riding, hiding: !!thief.hiding });
+  if (state.trail.length > 3000) state.trail.shift();
 }
 
 function checkGates(state) {
@@ -273,6 +287,7 @@ export function stepHeist(state, intent, dt) {
   state.stats.time = state.time;
   turnTheHouse(state, dt);
   actForThief(state, intent, dt);
+  recordTrail(state);
   for (const guard of state.guards) {
     updateGuard(state, guard, dt);
     guardFootsteps(state, guard);

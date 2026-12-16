@@ -148,6 +148,10 @@ function paintGates(ctx, L, state) {
     if (gate.side === 'S') ly = gy + gh + 13;
     if (gate.side === 'W') lx = gx - half - 4;
     if (gate.side === 'E') lx = gx + gw + half + 4;
+    if (lx - half < L.map.x + 2 || lx + half > L.map.x + L.map.w - 2) {
+      lx = Math.max(L.map.x + half + 2, Math.min(L.map.x + L.map.w - half - 2, cx));
+      ly = gy - 14;
+    }
     pill(ctx, label, lx, ly, font, exit ? '#0d2b1c' : '#141c2c', exit ? '#8ff0b8' : '#c2d3ff', 7, 4);
   }
 }
@@ -213,7 +217,7 @@ export function paintRoomNames(ctx, L, state) {
   for (const room of state.house.rooms) {
     const px = L.ox + room.x * s;
     const py = L.oy + room.y * s;
-    pill(ctx, room.bp.name.toUpperCase(), px + s * 1.15, py + s * 1.45, `700 ${Math.max(10, Math.round(s * 0.56))}px ${FONT_SERIF}`, '#fff2d6', 'rgba(24,16,12,0.78)', 6, 3, 'left');
+    pill(ctx, room.bp.name.toUpperCase(), px + s * 1.1, py + s * 1.5, `800 ${Math.max(11, Math.round(s * 0.66))}px ${FONT_SERIF}`, '#fff2d6', 'rgba(24,16,12,0.82)', 6, 3, 'left');
   }
 }
 

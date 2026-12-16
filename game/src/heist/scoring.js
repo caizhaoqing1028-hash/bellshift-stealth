@@ -23,6 +23,7 @@ export function scoreHeist(state) {
     silver: s.silver,
     silverTotal: s.silverTotal,
     bells: state.bell.tolls,
+    rides: s.rides ?? 0,
     stars,
     rating,
     clean,

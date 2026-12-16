@@ -12,8 +12,15 @@ const KIND = {
   info: { bg: 'rgba(30,36,60,0.92)', fg: '#e8ecff', size: 0.95 },
 };
 
+/** The one rule of the game, always across the top of the house. */
+export function paintRuleRibbon(ctx, L) {
+  const text = 'EVERY BELL, ONE ROOM SLIDES INTO THE SHAFT, WITH ITS GUARDS, ITS COVER AND YOU';
+  const size = Math.max(12, Math.min(17, Math.floor(L.map.w / 58)));
+  pill(ctx, text, L.map.x + L.map.w / 2, L.map.y + 17, `800 ${size}px ${FONT_SERIF}`, '#ffe3a0', 'rgba(30,20,10,0.9)', 14, 5);
+}
+
 export function paintBanners(ctx, L, state) {
-  let y = L.map.y + 30;
+  let y = L.map.y + 58;
   for (const b of state.banners) {
     const k = KIND[b.kind] ?? KIND.info;
     const fade = Math.min(1, b.t / 0.4) * Math.min(1, b.age / 0.15);

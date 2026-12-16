@@ -7,8 +7,9 @@ import { paintCone } from './conePainter.js';
 import { paintGuard, paintGuardLight, paintGuardTags, paintThief, paintThiefTag } from './actorPainter.js';
 import { paintPatrolRoutes } from './routePainter.js';
 import { paintPickups } from './lootPainter.js';
+import { paintRouteReplay } from './routeReplay.js';
 import { paintSoundRings } from '../fx/soundRings.js';
-import { paintBanners, paintNearMissMoment } from '../fx/nearMissBanner.js';
+import { paintBanners, paintNearMissMoment, paintRuleRibbon } from '../fx/nearMissBanner.js';
 import { paintTopBar } from '../ui/topBar.js';
 import { paintSidePanel } from '../ui/sidePanel.js';
 import { paintControlsBar } from '../ui/controlsBar.js';
@@ -20,6 +21,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   ctx.clip();
   paintHouse(ctx, L, state, time);
   paintPatrolRoutes(ctx, L, state, view.routes);
+  if (state.status === 'escaped') paintRouteReplay(ctx, L, state);
   paintPickups(ctx, L, state, time);
   for (const guard of state.guards) paintGuardLight(ctx, L, guard, time);
   for (const guard of state.guards) paintCone(ctx, L, guard);
@@ -31,6 +33,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   for (const guard of state.guards) paintGuardTags(ctx, L, guard);
   paintThiefTag(ctx, L, state);
   paintNearMissMoment(ctx, L, state);
+  paintRuleRibbon(ctx, L);
   paintBanners(ctx, L, state);
   ctx.restore();
   paintTopBar(ctx, L, state, time);

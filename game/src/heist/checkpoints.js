@@ -20,6 +20,27 @@ export function saveCheckpoint(state) {
   state.events.push({ type: 'checkpoint' });
 }
 
+/** A full copy of a running heist (used to try a moment several ways when staging screenshots). */
+export function cloneHeistState(state, rng) {
+  return {
+    ...state,
+    house: cloneHouse(state.house),
+    bell: { ...state.bell },
+    guards: cloneGuards(state.guards),
+    player: cloneThief(state.player),
+    pickups: state.pickups.map((p) => ({ ...p })),
+    treasure: { ...state.treasure },
+    stats: { ...state.stats },
+    rings: [],
+    banners: [],
+    marbles: [],
+    clinks: [],
+    events: [],
+    checkpoint: null,
+    rng,
+  };
+}
+
 /** Put the house back as the last checkpoint left it; false when there is none (start over). */
 export function loadCheckpoint(state) {
   const cp = state.checkpoint;

@@ -4,7 +4,7 @@
 import { FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 import { LEVELS, WINGS } from '../levels/campaign.js';
 import { progressOf } from '../core/progressSave.js';
-import { ROOM_TEMPLATES } from '../levels/roomTemplates.js';
+import { ROOM_TEMPLATES, TEMPLATE_BY_ID } from '../levels/roomTemplates.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV'];
 const WING_COLORS = ['#e0a060', '#d4a24c', '#7fd18b', '#e8b84a'];
@@ -59,13 +59,20 @@ export function paintCampaignMap(ctx, w, h, selected, time) {
     ctx.font = `900 26px ${FONT_SERIF}`;
     ctx.fillText(`${ROMAN[wi]}`, 30, y + 22);
     ctx.fillStyle = '#fff1d0';
-    ctx.font = `800 14px ${FONT_SERIF}`;
-    ctx.fillText(wing.name.toUpperCase(), 30, y + 50);
+    ctx.font = `800 13px ${FONT_SERIF}`;
+    const titleWords = wing.name.toUpperCase().split(' ');
+    const titleLines = [''];
+    for (const word of titleWords) {
+      const next = titleLines[titleLines.length - 1] ? `${titleLines[titleLines.length - 1]} ${word}` : word;
+      if (ctx.measureText(next).width > 150 && titleLines[titleLines.length - 1]) titleLines.push(word);
+      else titleLines[titleLines.length - 1] = next;
+    }
+    titleLines.forEach((t, i) => ctx.fillText(t, 30, y + 46 + i * 16));
     ctx.fillStyle = '#b8a07a';
     ctx.font = `600 11px ${FONT_SANS}`;
     const words = wing.blurb.split(' ');
     let line = '';
-    let ly = y + 70;
+    let ly = y + 52 + titleLines.length * 16;
     for (const word of words) {
       if (ctx.measureText(`${line} ${word}`).width > 150) {
         ctx.fillText(line.trim(), 30, ly);
@@ -93,17 +100,29 @@ export function paintCampaignMap(ctx, w, h, selected, time) {
     ctx.fillText(`${ROMAN[level.wing]}·${level.num}`, x + 10, y + 16);
     ctx.fillStyle = '#fff1d0';
     ctx.font = `700 13px ${FONT_SERIF}`;
-    const name = level.name.length > 22 ? `${level.name.slice(0, 21)}…` : level.name;
-    ctx.fillText(name, x + 10, y + 36);
-    // The puzzle's shape.
-    const cell = Math.min(12, Math.floor((g.ch - 70) / level.rows), Math.floor((g.cw * 0.45) / level.cols));
+    const words = level.name.split(' ');
+    const lines = [''];
+    for (const word of words) {
+      const tryLine = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${word}` : word;
+      if (ctx.measureText(tryLine).width > g.cw - 18 && lines[lines.length - 1]) lines.push(word);
+      else lines[lines.length - 1] = tryLine;
+    }
+    lines.slice(0, 2).forEach((line, li) => ctx.fillText(line, x + 10, y + 34 + li * 15));
+    // The puzzle's shape, each room in its own colour, the shaft black.
+    const top = y + (lines.length > 1 ? 60 : 48);
+    const cell = Math.min(14, Math.floor((y + g.ch - 30 - top) / level.rows) - 2, Math.floor((g.cw * 0.5) / level.cols) - 2);
     const px = x + 10;
-    const py = y + 50;
     level.grid.forEach((room, gi) => {
       const c = gi % level.cols;
       const r = Math.floor(gi / level.cols);
-      ctx.fillStyle = room ? '#8a6a44' : '#111';
-      ctx.fillRect(px + c * (cell + 2), py + r * (cell + 2), cell, cell);
+      ctx.fillStyle = room ? (TEMPLATE_BY_ID[room]?.accent ?? '#8a6a44') : '#0a0a0a';
+      ctx.fillRect(px + c * (cell + 2), top + r * (cell + 2), cell, cell);
+      if (room === level.treasure.room) {
+        ctx.fillStyle = '#fff3b0';
+        ctx.beginPath();
+        ctx.arc(px + c * (cell + 2) + cell / 2, top + r * (cell + 2) + cell / 2, cell * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
     // Its guards.
     level.guards.forEach((gd, gi) => {
@@ -121,7 +140,7 @@ export function paintCampaignMap(ctx, w, h, selected, time) {
     if (best) {
       ctx.fillStyle = '#7fffd4';
       ctx.font = `800 10px ${FONT_SANS}`;
-      ctx.fillText(best.rating, x + g.cw * 0.5 - 4, y + g.ch - 16);
+      ctx.fillText(best.rating, x + 10, y + g.ch - 16);
     }
   });
   ctx.fillStyle = Math.sin(time * 4) > 0 ? '#fff6dc' : '#b9a27a';

@@ -4,9 +4,9 @@
 //
 // ?level=I-3 starts that heist at once; ?shot=<name> stages a screenshot scene (see shots/).
 
-import { paintHeistScene } from './render/heistScene.js';
 import { createHeist, stepHeist, IDLE_INTENT } from './heist/heistSession.js';
 import { LEVELS, LEVEL_BY_ID } from './levels/campaign.js';
+import { paintHeistScene } from './render/heistScene.js';
 import { computeLayout, toWorld } from './render/layout.js';
 import { createInput } from './core/input.js';
 import { loadProgress, recordResult } from './core/progressSave.js';

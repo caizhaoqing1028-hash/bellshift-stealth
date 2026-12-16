@@ -10,7 +10,10 @@ import { spaceFor } from '../world/tileGrid.js';
 import { clearSightLine } from '../world/sightLines.js';
 import { angleGap } from '../guards/visionCone.js';
 import { DARK_SIGHT, isLit, lightLevelAt } from '../world/lightAndShadow.js';
-import { T_GATE, blocksFeet } from '../world/roomBlueprint.js';
+import { ROOM, T_GATE, blocksFeet } from '../world/roomBlueprint.js';
+import { cloneHouse, landSlide, planSlide, slideRoomIntoShaft } from '../world/slidingHouse.js';
+import { nextBellLetter } from '../world/bellSchedule.js';
+import { buildTileGrid } from '../world/tileGrid.js';
 
 function walkableForThief(grid, x, y) {
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return false;
@@ -43,7 +46,58 @@ export function watchedAt(state, x, y, margin = 0.2) {
 }
 
 export function createAutopilot() {
-  return { path: null, planAt: -1, gridVersion: -1, goalKey: '' };
+  return { path: null, planAt: -1, gridVersion: -1, goalKey: '', rideTo: null };
+}
+
+function floodFrom(grid, start) {
+  const seen = new Set([start]);
+  const stack = [start];
+  while (stack.length) {
+    const at = stack.pop();
+    const x = at % grid.w;
+    const y = (at - x) / grid.w;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!walkableForThief(grid, nx, ny)) continue;
+      const ni = ny * grid.w + nx;
+      if (seen.has(ni)) continue;
+      seen.add(ni);
+      stack.push(ni);
+    }
+  }
+  return seen;
+}
+
+/**
+ * No way to the goal right now: look at the next bell. If riding the room it slides would open a
+ * way to the goal (and staying put would not), return a tile in that room to wait on.
+ */
+function rideTarget(state, goalTile) {
+  const grid = state.grid;
+  const here = Math.floor(state.player.y) * grid.w + Math.floor(state.player.x);
+  const reach = floodFrom(grid, here);
+  const plan = planSlide(state.house, nextBellLetter(state.bell));
+  if (!plan) return null;
+  const room = state.house.rooms[plan.room];
+  const after = cloneHouse(state.house);
+  slideRoomIntoShaft(after, plan);
+  landSlide(after);
+  const next = buildTileGrid(after, state.gates);
+  const dx = (plan.to.c - plan.from.c) * ROOM;
+  const dy = (plan.to.r - plan.from.r) * ROOM;
+  let best = null;
+  for (const i of reach) {
+    const x = i % grid.w;
+    const y = (i - x) / grid.w;
+    const inside = x >= room.x + 1 && y >= room.y + 1 && x < room.x + ROOM - 1 && y < room.y + ROOM - 1;
+    if (!inside) continue;
+    const landed = (y + dy) * next.w + (x + dx);
+    if (!floodFrom(next, landed).has(goalTile)) continue;
+    const d = Math.abs(x + 0.5 - (room.x + 5)) + Math.abs(y + 0.5 - (room.y + 5));
+    if (!best || d < best.d) best = { x: x + 0.5, y: y + 0.5, d };
+  }
+  return best;
 }
 
 /** The autopilot's intent for this step. */
@@ -57,20 +111,31 @@ export function autopilotIntent(state, pilot, options = {}) {
   const key = `${gx},${gy}`;
   if (pilot.gridVersion !== state.grid.version || state.time - pilot.planAt > 0.3 || pilot.goalKey !== key || !pilot.path) {
     pilot.path = state.player.riding ? null : thiefPath(state.grid, Math.floor(thief.x), Math.floor(thief.y), gx, gy);
+    pilot.rideTo = null;
+    if (options.ride && !pilot.path && !state.player.riding && !state.house.moving) {
+      // No way there now: perhaps the next bell can carry us closer.
+      const ride = rideTarget(state, gy * state.grid.w + gx);
+      if (ride) {
+        pilot.rideTo = ride;
+        pilot.path = thiefPath(state.grid, Math.floor(thief.x), Math.floor(thief.y), Math.floor(ride.x), Math.floor(ride.y));
+      }
+    }
     pilot.planAt = state.time;
     pilot.gridVersion = state.grid.version;
     pilot.goalKey = key;
   }
-  let target = goal;
+  const finalTarget = pilot.rideTo ?? goal;
+  let target = finalTarget;
   if (pilot.path && pilot.path.length) {
     target = pilot.path[0];
     if (Math.hypot(target.x - thief.x, target.y - thief.y) < 0.15) {
       pilot.path.shift();
-      target = pilot.path[0] ?? goal;
+      target = pilot.path[0] ?? finalTarget;
     }
-  } else if (!state.player.riding && Math.hypot(goal.x - thief.x, goal.y - thief.y) > 1) {
+  } else if (!state.player.riding && Math.hypot(finalTarget.x - thief.x, finalTarget.y - thief.y) > 1) {
     return intent;
   }
+  if (pilot.rideTo && Math.hypot(pilot.rideTo.x - thief.x, pilot.rideTo.y - thief.y) < 0.2) return intent;
   const dx = target.x - thief.x;
   const dy = target.y - thief.y;
   const d = Math.hypot(dx, dy);
