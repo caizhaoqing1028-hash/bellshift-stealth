@@ -2,7 +2,7 @@
 // out and a warm glow laid on top, so the lit floor (where you are seen) reads bright and gold and the
 // dark floor (where you are safe) reads cool and dim. Baked per room until a lamp is snuffed.
 
-import { ROOM } from '../world/roomBlueprint.js';
+import { ROOM } from '../world/furnitureCover.js';
 import { canvasOf } from './floorTextures.js';
 
 const cache = new Map();

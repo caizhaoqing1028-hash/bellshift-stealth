@@ -4,7 +4,7 @@
 // until the exit gate is reachable from the treasure. Also checks every guard's round.
 
 import { createHeist } from '../game/src/heist/heistSession.js';
-import { ROOM, blocksFeet } from '../game/src/world/roomBlueprint.js';
+import { ROOM, blocksFeet } from '../game/src/world/furnitureCover.js';
 import { buildTileGrid, gateTiles } from '../game/src/world/tileGrid.js';
 import { landSlide, planSlide, slideRoomIntoShaft } from '../game/src/world/slidingHouse.js';
 

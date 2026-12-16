@@ -10,7 +10,7 @@ import { createHeist, stepHeist } from '../game/src/heist/heistSession.js';
 import { cloneHeistState } from '../game/src/heist/checkpoints.js';
 import { nextBellLetter } from '../game/src/world/bellSchedule.js';
 import { planSlide } from '../game/src/world/slidingHouse.js';
-import { ROOM, T_FLOOR } from '../game/src/world/roomBlueprint.js';
+import { ROOM, T_FLOOR } from '../game/src/world/furnitureCover.js';
 import { createRng } from '../game/src/core/rng.js';
 
 const args = process.argv.slice(2);

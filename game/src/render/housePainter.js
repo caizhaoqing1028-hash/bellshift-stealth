@@ -2,7 +2,7 @@
 // room block where it stands with its light, its barred doors and its name plate, and the sliding
 // room drawn last, lifted on its shadow with a gold edge.
 
-import { ROOM } from '../world/roomBlueprint.js';
+import { ROOM } from '../world/furnitureCover.js';
 import { roomPicture } from './roomPainter.js';
 import { roomLight } from './lightPainter.js';
 import { paintGarden, paintGates, paintOuterWall } from './gardenAndGates.js';

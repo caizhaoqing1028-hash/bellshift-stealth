@@ -1,7 +1,7 @@
 // Paints a whole room block once (floor, rugs, walls, doorways, furniture) into its own canvas. The
 // block then slides as one picture, so a moving room costs no more to draw than a still one.
 
-import { ROOM, T_DOOR, T_WALL } from '../world/roomBlueprint.js';
+import { ROOM, T_DOOR, T_WALL } from '../world/furnitureCover.js';
 import { canvasOf, floorPattern } from './floorTextures.js';
 import { paintFurniture } from './furniturePainter.js';
 import { createRng } from '../core/rng.js';

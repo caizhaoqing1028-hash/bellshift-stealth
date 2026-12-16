@@ -3,7 +3,7 @@
 // is how you pull a footman off his round or a porter off his post.
 
 import { spaceFor } from '../world/tileGrid.js';
-import { castSightRay } from '../world/sightLines.js';
+import { castSightRay } from '../world/lineOfSight.js';
 import { floorLoudness, makeNoise } from '../guards/hearing.js';
 
 export const THROW_RANGE = 7.5;

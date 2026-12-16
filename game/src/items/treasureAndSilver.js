@@ -2,7 +2,7 @@
 // without it, and taking it saves a checkpoint), silver to pocket for the score, and spare marbles.
 // All of it rides its room, so the treasure can be carried away from you by the bell.
 
-import { ROOM, T_FLOOR } from '../world/roomBlueprint.js';
+import { ROOM, T_FLOOR } from '../world/furnitureCover.js';
 
 /** A free interior tile near a room's middle, for a treasure the template gives no spot. */
 function freeSpotNear(room, cx, cy) {

@@ -1,7 +1,7 @@
 // What the next bell will do, drawn on the house: an arrow from the room it names into the shaft with
 // the seconds left; in the last seconds the room's outline pulses and the slot it will fill is marked.
 
-import { ROOM } from '../world/roomBlueprint.js';
+import { ROOM } from '../world/furnitureCover.js';
 import { planSlide, slotOrigin } from '../world/slidingHouse.js';
 import { WARN_SECONDS, nextBellLetter } from '../world/bellSchedule.js';
 import { FONT_SANS, pill } from './textStyle.js';

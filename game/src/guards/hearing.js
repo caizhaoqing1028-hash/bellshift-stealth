@@ -3,8 +3,8 @@
 // to look, or walks over. A room sliding with its doors shut is sealed: nothing crosses in or out.
 
 import { spaceFor } from '../world/tileGrid.js';
-import { clearSightLine } from '../world/sightLines.js';
-import { MAT_HARD, MAT_SOFT } from '../world/roomBlueprint.js';
+import { clearSightLine } from '../world/lineOfSight.js';
+import { MAT_HARD, MAT_SOFT } from '../world/furnitureCover.js';
 
 export const STEP_NOISE = { sneak: 0.9, walk: 2.5, run: 4.8 };
 export const FLOOR_LOUDNESS = { [MAT_SOFT]: 0.55, [MAT_HARD]: 1.4 };

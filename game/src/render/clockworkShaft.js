@@ -1,7 +1,7 @@
 // The empty slot of the puzzle: a pit with the house's clockwork turning in it, labelled THE SHAFT,
 // so it is plain where the next room will slide.
 
-import { ROOM } from '../world/roomBlueprint.js';
+import { ROOM } from '../world/furnitureCover.js';
 import { slotOrigin } from '../world/slidingHouse.js';
 import { FONT_SANS, FONT_SERIF } from './textStyle.js';
 

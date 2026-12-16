@@ -2,7 +2,7 @@
 // lamp's light gets before a wall or a tall piece of furniture stops it, whether two points can see
 // each other, and whether a low piece of furniture lies just in front of a crouching thief.
 
-import { T_LOW, blocksSight } from './roomBlueprint.js';
+import { T_LOW, blocksSight } from './furnitureCover.js';
 
 /** Distance along `angle` from (x, y) to the first tile that blocks sight, at most maxDist. */
 export function castSightRay(kindAt, x, y, angle, maxDist) {

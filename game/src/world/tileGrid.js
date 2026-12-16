@@ -2,7 +2,7 @@
 // pathfinding, sight and sound all read this grid; a body riding the sliding room reads that room's
 // own block instead, with its doors shut, until it lands.
 
-import { DOOR_TILES, ROOM, T_DOOR, T_GATE, T_SHUT, T_VOID, MAT_HARD, blocksFeet, blocksSight } from './roomBlueprint.js';
+import { DOOR_TILES, ROOM, T_DOOR, T_GATE, T_SHUT, T_VOID, MAT_HARD, blocksFeet, blocksSight } from './furnitureCover.js';
 import { doorwayOpen } from './doorways.js';
 
 export function buildTileGrid(house, gates) {

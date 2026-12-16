@@ -1,7 +1,7 @@
 // A doorway with no open doorway facing it is barred: iron bars across the gap, so it is plain at a
 // glance which way you can go until the next bell changes it.
 
-import { DOOR_TILES } from '../world/roomBlueprint.js';
+import { DOOR_TILES } from '../world/furnitureCover.js';
 import { doorwayOpen } from '../world/doorways.js';
 
 export function paintBarredDoors(ctx, L, state, room, px, py) {

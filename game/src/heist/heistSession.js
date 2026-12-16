@@ -17,7 +17,7 @@ import { collectPickups, placeTreasure, takePickups } from '../items/treasureAnd
 import { loadCheckpoint, saveCheckpoint } from './checkpoints.js';
 import { scoreHeist } from './scoring.js';
 import { TEMPLATE_BY_ID } from '../levels/roomTemplates.js';
-import { ROOM, T_GATE } from '../world/roomBlueprint.js';
+import { ROOM, T_GATE } from '../world/furnitureCover.js';
 import { buildTileGrid, evictFromShutDoor, gateCentre, gateTiles, spaceFor } from '../world/tileGrid.js';
 import { bakeLampPools, lampWithinReach, lightLevelAt, snuffLamp } from '../world/lightAndShadow.js';
 import { createGuard } from '../guards/household.js';

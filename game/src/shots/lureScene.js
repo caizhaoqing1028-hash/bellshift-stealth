@@ -3,7 +3,7 @@
 // walks over to look. Played with the real rules from a real heist; tools/find-lure.mjs picks where.
 
 import { stepHeist } from '../heist/heistSession.js';
-import { ROOM, blocksFeet } from '../world/roomBlueprint.js';
+import { ROOM, blocksFeet } from '../world/furnitureCover.js';
 
 const STEP = 1 / 60;
 const HOLD = { mx: 0, my: 0, sneak: true, run: false, interact: false, throwAt: null };

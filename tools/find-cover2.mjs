@@ -10,9 +10,9 @@ import { createHeist, stepHeist } from '../game/src/heist/heistSession.js';
 import { cloneHeistState } from '../game/src/heist/checkpoints.js';
 import { createRng } from '../game/src/core/rng.js';
 import { spaceFor } from '../game/src/world/tileGrid.js';
-import { clearSightLine, lowCoverBefore } from '../game/src/world/sightLines.js';
+import { clearSightLine, lowCoverBefore } from '../game/src/world/lineOfSight.js';
 import { angleGap } from '../game/src/guards/visionCone.js';
-import { blocksFeet } from '../game/src/world/roomBlueprint.js';
+import { blocksFeet } from '../game/src/world/furnitureCover.js';
 import { hiddenInCone, playDuck } from '../game/src/shots/coverScene.js';
 
 const args = process.argv.slice(2);

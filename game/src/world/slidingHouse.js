@@ -2,7 +2,7 @@
 // empty (the shaft). At each bell, the room next to the shaft that the bell board names slides into
 // it as one rigid block, and anyone standing inside (guards, treasure, you) rides along.
 
-import { ROOM, parseRoom } from './roomBlueprint.js';
+import { ROOM, parseRoom } from './furnitureCover.js';
 
 /** Where the hole moves for each bell letter; the room beside it slides the other way. */
 export const HOLE_STEP = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };

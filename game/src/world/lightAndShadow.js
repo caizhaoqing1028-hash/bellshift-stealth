@@ -2,8 +2,8 @@
 // lanterns. A thief in the light is seen across the room; in the dark a guard has to be close.
 // Lamps can be snuffed, which darkens their pool for the rest of the heist.
 
-import { ROOM, T_DOOR, T_VOID, T_SHUT } from './roomBlueprint.js';
-import { castSightRay, clearSightLine, sightFan } from './sightLines.js';
+import { ROOM, T_DOOR, T_VOID, T_SHUT } from './furnitureCover.js';
+import { castSightRay, clearSightLine, sightFan } from './lineOfSight.js';
 import { roomAtPoint } from './slidingHouse.js';
 
 export const LANTERN_RADIUS = 2.4;

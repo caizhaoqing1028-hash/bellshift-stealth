@@ -2,7 +2,7 @@
 // bell slides his room, his whole round slides with it. Between waypoints (and when he hunts you)
 // he finds his way tile by tile through whatever doorways are open at that moment.
 
-import { T_GATE, blocksFeet } from '../world/roomBlueprint.js';
+import { T_GATE, blocksFeet } from '../world/furnitureCover.js';
 
 const NEIGHBOURS = [
   [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],

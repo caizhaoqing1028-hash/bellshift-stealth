@@ -3,7 +3,7 @@
 // lit; in the dark only up close; and not at all while sneaking behind low cover or hiding in a cupboard.
 
 import { spaceFor } from '../world/tileGrid.js';
-import { clearSightLine, lowCoverBefore, sightFan } from '../world/sightLines.js';
+import { clearSightLine, lowCoverBefore, sightFan } from '../world/lineOfSight.js';
 import { DARK_SIGHT, isLit } from '../world/lightAndShadow.js';
 
 export const CONE_RAYS = 44;

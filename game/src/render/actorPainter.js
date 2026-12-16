@@ -1,6 +1,6 @@
 // The people (and hounds) of the heist, seen from above: guards in their household colours with a
 // lantern glow, a suspicion ring that fills toward the alarm, a ? or ! over the head, a name tag and
-// what they say; Latch in a plum cloak with a mint ring, tagged with what the house can see of them.
+// what they say; Latch (YOU) in bright cyan with a glowing ring, tagged with what the house can see.
 
 import { paintLantern } from './lightPainter.js';
 import { pill, FONT_SANS } from './housePainter.js';
@@ -91,7 +91,7 @@ export function paintGuard(ctx, L, guard, time) {
   const s = L.s;
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
-  const big = s * 1.32;
+  const big = s * 1.5;
   // A pale halo so every guard stands out against any floor.
   ctx.strokeStyle = 'rgba(255,250,235,0.85)';
   ctx.lineWidth = Math.max(2, s * 0.12);
@@ -193,13 +193,21 @@ export function paintThief(ctx, L, state, time) {
   const x = L.ox + thief.x * s;
   const y = L.oy + thief.y * s;
   const pulse = 0.5 + 0.5 * Math.sin(time * 5);
-  ctx.strokeStyle = `rgba(110,255,210,${0.55 + pulse * 0.35})`;
-  ctx.lineWidth = Math.max(2, s * 0.1);
+  // Latch wears the one colour no guard wears: bright cyan, ringed, so the eye finds you first.
+  const glow = ctx.createRadialGradient(x, y, s * 0.2, x, y, s * 1.3);
+  glow.addColorStop(0, 'rgba(60,220,255,0.45)');
+  glow.addColorStop(1, 'rgba(60,220,255,0)');
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(x, y, s * (thief.hiding ? 0.8 : 0.7), 0, Math.PI * 2);
+  ctx.arc(x, y, s * 1.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = `rgba(90,230,255,${0.7 + pulse * 0.3})`;
+  ctx.lineWidth = Math.max(2.5, s * 0.14);
+  ctx.beginPath();
+  ctx.arc(x, y, s * (thief.hiding ? 0.85 : 0.82), 0, Math.PI * 2);
   ctx.stroke();
   if (!thief.hiding) {
-    paintPerson(ctx, x, y, s * (thief.mode === 'sneak' ? 1.15 : 1.3), thief.facing, '#4b2a5e', '#7fffd4', '#24132e');
+    paintPerson(ctx, x, y, s * (thief.mode === 'sneak' ? 1.4 : 1.55), thief.facing, '#22b8e8', '#ffffff', '#0b2a3a');
   } else {
     ctx.fillStyle = 'rgba(110,255,210,0.9)';
     ctx.beginPath();
@@ -219,6 +227,6 @@ export function paintThiefTag(ctx, L, state) {
   const y = L.oy + thief.y * s;
   const status = thiefStatus(state);
   const bg = { safe: 'rgba(20,90,70,0.92)', danger: 'rgba(200,40,30,0.95)', warn: 'rgba(170,110,10,0.92)', info: 'rgba(60,70,120,0.92)' }[status.tone];
-  const fs = Math.max(10, Math.round(s * 0.52));
-  pill(ctx, `LATCH · ${status.text}`, x, y - s * 1.05, `800 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 6, 3);
+  const fs = Math.max(12, Math.round(s * 0.62));
+  pill(ctx, `YOU · ${status.text}`, x, y - s * 1.2, `900 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 7, 3);
 }

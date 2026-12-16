@@ -2,7 +2,7 @@
 // guard watched you climb in and is hunting you, in which case he opens the door. A hiding place
 // rides its room, so a wardrobe can carry you out of a guard's reach when the bell tolls.
 
-import { ROOM } from '../world/roomBlueprint.js';
+import { ROOM } from '../world/furnitureCover.js';
 import { roomAtPoint } from '../world/slidingHouse.js';
 
 export const HIDE_REACH = 1.3;
