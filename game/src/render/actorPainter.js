@@ -1,0 +1,218 @@
+// The people (and hounds) of the heist, seen from above: guards in their household colours with a
+// lantern glow, a suspicion ring that fills toward the alarm, a ? or ! over the head, a name tag and
+// what they say; Latch in a plum cloak with a mint ring, tagged with what the house can see of them.
+
+import { paintLantern } from './lightPainter.js';
+import { pill, FONT_SANS } from './housePainter.js';
+import { isLit } from '../world/lightAndShadow.js';
+
+function suspicionColor(pct) {
+  if (pct >= 100) return '#ff4b3e';
+  if (pct >= 58) return '#ff8a2a';
+  return '#ffd15a';
+}
+
+function paintHound(ctx, x, y, s, facing, guard) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(facing);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.08, s * 0.1, s * 0.5, s * 0.26, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = guard.type.coat;
+  ctx.strokeStyle = '#2a1608';
+  ctx.lineWidth = Math.max(1.5, s * 0.07);
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.05, 0, s * 0.42, s * 0.22, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(s * 0.38, 0, s * 0.17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#6b3d14';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.33, -s * 0.15, s * 0.1, s * 0.06, 0.6, 0, Math.PI * 2);
+  ctx.ellipse(s * 0.33, s * 0.15, s * 0.1, s * 0.06, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = guard.type.coat;
+  ctx.lineWidth = Math.max(2, s * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.45, 0);
+  ctx.quadraticCurveTo(-s * 0.62, -s * 0.12, -s * 0.7, -s * 0.02);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function paintPerson(ctx, x, y, s, facing, coat, trim, hat) {
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.ellipse(x + s * 0.08, y + s * 0.12, s * 0.4, s * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(facing);
+  ctx.fillStyle = coat;
+  ctx.strokeStyle = 'rgba(20,10,10,0.95)';
+  ctx.lineWidth = Math.max(1.5, s * 0.07);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.3, s * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = trim;
+  ctx.lineWidth = Math.max(1, s * 0.05);
+  ctx.beginPath();
+  ctx.moveTo(s * 0.05, -s * 0.3);
+  ctx.lineTo(s * 0.05, s * 0.3);
+  ctx.stroke();
+  ctx.fillStyle = '#f0c9a0';
+  ctx.beginPath();
+  ctx.arc(s * 0.1, 0, s * 0.17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = hat;
+  ctx.beginPath();
+  ctx.arc(s * 0.06, 0, s * 0.15, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(20,10,10,0.9)';
+  ctx.beginPath();
+  ctx.arc(s * 0.22, -s * 0.06, s * 0.03, 0, Math.PI * 2);
+  ctx.arc(s * 0.22, s * 0.06, s * 0.03, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function paintGuardLight(ctx, L, guard, time) {
+  if (!guard.lantern) return;
+  paintLantern(ctx, L.ox + guard.x * L.s, L.oy + guard.y * L.s, L.s, Math.sin(time * 13 + guard.id));
+}
+
+export function paintGuard(ctx, L, guard, time) {
+  const s = L.s;
+  const x = L.ox + guard.x * s;
+  const y = L.oy + guard.y * s;
+  const big = s * 1.32;
+  if (guard.kind === 'hound') paintHound(ctx, x, y, big, guard.facing, guard);
+  else paintPerson(ctx, x, y, big, guard.facing, guard.type.coat, guard.type.trim, guard.kind === 'porter' ? '#3a2552' : guard.kind === 'warden' ? '#0d4d45' : '#2a1414');
+  if (guard.lantern) {
+    const lx = x + Math.cos(guard.facing + 0.9) * s * 0.36;
+    const ly = y + Math.sin(guard.facing + 0.9) * s * 0.36;
+    ctx.fillStyle = '#fff0b0';
+    ctx.beginPath();
+    ctx.arc(lx, ly, s * 0.09 + Math.sin(time * 13 + guard.id) * s * 0.01, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (guard.suspicion > 1) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+    ctx.lineWidth = Math.max(3, s * 0.16);
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = suspicionColor(guard.suspicion);
+    ctx.lineWidth = Math.max(2.5, s * 0.13);
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.78, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * guard.suspicion) / 100);
+    ctx.stroke();
+  }
+}
+
+/** Name tag, ? or !, and speech bubble, drawn above everything so they stay readable. */
+export function paintGuardTags(ctx, L, guard) {
+  const s = L.s;
+  const x = L.ox + guard.x * s;
+  const y = L.oy + guard.y * s;
+  const fs = Math.max(10, Math.round(s * 0.5));
+  const pct = Math.round(guard.suspicion);
+  const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%` : guard.name.toUpperCase();
+  pill(ctx, label, x, y + s * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2);
+  let icon = null;
+  if (guard.state === 'alarm') icon = { t: '!', bg: '#ff3b30' };
+  else if (guard.state !== 'patrol' && guard.state !== 'return') icon = { t: '?', bg: '#ffb020' };
+  else if (guard.suspicion > 8) icon = { t: '?', bg: '#ffd15a' };
+  if (icon) {
+    const iy = y - s * 1.0;
+    ctx.fillStyle = icon.bg;
+    ctx.strokeStyle = '#1a0d00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, iy, s * 0.36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1a0d00';
+    ctx.font = `900 ${Math.round(s * 0.56)}px ${FONT_SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(icon.t, x, iy + 1);
+  }
+  if (guard.bark) {
+    const by = y - s * (icon ? 1.75 : 1.2);
+    const font = `italic 600 ${Math.max(10, Math.round(s * 0.52))}px ${FONT_SANS}`;
+    ctx.font = font;
+    const w = ctx.measureText(guard.bark.text).width + 14;
+    const h = Math.max(10, Math.round(s * 0.52)) + 8;
+    ctx.fillStyle = 'rgba(255,252,240,0.96)';
+    ctx.strokeStyle = 'rgba(40,30,20,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, by - h / 2, w, h, 6);
+    ctx.moveTo(x - 4, by + h / 2);
+    ctx.lineTo(x, by + h / 2 + 6);
+    ctx.lineTo(x + 4, by + h / 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#2a1a10';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(guard.bark.text, x, by + 1);
+  }
+}
+
+/** What the house can see of the thief right now, in a word or two. */
+export function thiefStatus(state) {
+  const thief = state.player;
+  if (thief.hiding) return { text: `HIDDEN IN THE ${thief.hiding.prop.toUpperCase()}`, tone: 'safe' };
+  const watched = state.guards.some((g) => g.look && g.look.seen);
+  if (watched) return { text: 'SEEN!', tone: 'danger' };
+  const coverOrDark = state.guards.find((g) => g.look && g.look.inCone && !g.look.seen);
+  if (coverOrDark) return { text: coverOrDark.look.why === 'cover' ? 'BEHIND COVER' : 'IN SHADOW', tone: 'safe' };
+  if (thief.riding) return { text: 'RIDING THE ROOM', tone: 'info' };
+  if (isLit(thief.light)) return { text: 'IN LAMPLIGHT', tone: 'warn' };
+  if (thief.mode === 'sneak') return { text: 'SNEAKING', tone: 'safe' };
+  return { text: 'IN THE DARK', tone: 'safe' };
+}
+
+export function paintThief(ctx, L, state, time) {
+  const thief = state.player;
+  const s = L.s;
+  const x = L.ox + thief.x * s;
+  const y = L.oy + thief.y * s;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+  ctx.strokeStyle = `rgba(110,255,210,${0.55 + pulse * 0.35})`;
+  ctx.lineWidth = Math.max(2, s * 0.1);
+  ctx.beginPath();
+  ctx.arc(x, y, s * (thief.hiding ? 0.8 : 0.7), 0, Math.PI * 2);
+  ctx.stroke();
+  if (!thief.hiding) {
+    paintPerson(ctx, x, y, s * (thief.mode === 'sneak' ? 1.15 : 1.3), thief.facing, '#4b2a5e', '#7fffd4', '#24132e');
+  } else {
+    ctx.fillStyle = 'rgba(110,255,210,0.9)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, s * 0.28, s * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#10241c';
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function paintThiefTag(ctx, L, state) {
+  const thief = state.player;
+  const s = L.s;
+  const x = L.ox + thief.x * s;
+  const y = L.oy + thief.y * s;
+  const status = thiefStatus(state);
+  const bg = { safe: 'rgba(20,90,70,0.92)', danger: 'rgba(200,40,30,0.95)', warn: 'rgba(170,110,10,0.92)', info: 'rgba(60,70,120,0.92)' }[status.tone];
+  const fs = Math.max(10, Math.round(s * 0.52));
+  pill(ctx, `LATCH · ${status.text}`, x, y - s * 1.05, `800 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 6, 3);
+}

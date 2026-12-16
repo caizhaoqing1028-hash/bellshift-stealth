@@ -1,0 +1,39 @@
+// One frame of a heist, painted in order: the house and its light, the bell's next move, patrol
+// routes, loot, lanterns, vision cones, sound rings, guards, the thief, then the labels that must
+// stay readable on top, and finally the bars and the side panel around the house.
+
+import { paintHouse, paintNextSlide, paintRoomNames } from './housePainter.js';
+import { paintCone } from './conePainter.js';
+import { paintGuard, paintGuardLight, paintGuardTags, paintThief, paintThiefTag } from './actorPainter.js';
+import { paintPatrolRoutes } from './routePainter.js';
+import { paintPickups } from './lootPainter.js';
+import { paintSoundRings } from '../fx/soundRings.js';
+import { paintBanners, paintNearMissMoment } from '../fx/nearMissBanner.js';
+import { paintTopBar } from '../ui/topBar.js';
+import { paintSidePanel } from '../ui/sidePanel.js';
+import { paintControlsBar } from '../ui/controlsBar.js';
+
+export function paintHeistScene(ctx, L, state, time, view) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(L.map.x, L.map.y, L.map.w, L.map.h);
+  ctx.clip();
+  paintHouse(ctx, L, state, time);
+  paintPatrolRoutes(ctx, L, state, view.routes);
+  paintPickups(ctx, L, state, time);
+  for (const guard of state.guards) paintGuardLight(ctx, L, guard, time);
+  for (const guard of state.guards) paintCone(ctx, L, guard);
+  paintNextSlide(ctx, L, state, time);
+  paintSoundRings(ctx, L, state);
+  for (const guard of state.guards) paintGuard(ctx, L, guard, time);
+  paintThief(ctx, L, state, time);
+  paintRoomNames(ctx, L, state);
+  for (const guard of state.guards) paintGuardTags(ctx, L, guard);
+  paintThiefTag(ctx, L, state);
+  paintNearMissMoment(ctx, L, state);
+  paintBanners(ctx, L, state);
+  ctx.restore();
+  paintTopBar(ctx, L, state, time);
+  paintSidePanel(ctx, L, state, time);
+  paintControlsBar(ctx, L, state);
+}

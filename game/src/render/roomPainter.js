@@ -1,0 +1,153 @@
+// Paints a whole room block once (floor, rugs, walls, doorways, furniture) into its own canvas. The
+// block then slides as one picture, so a moving room costs no more to draw than a still one.
+
+import { ROOM, T_DOOR, T_WALL } from '../world/roomBlueprint.js';
+import { canvasOf, floorPattern } from './floorTextures.js';
+import { paintFurniture } from './furniturePainter.js';
+import { createRng } from '../core/rng.js';
+
+const cache = new Map();
+const ROUND_PROPS = new Set(['planter', 'barrel', 'crate', 'lamp', 'pillar']);
+const FLAT_PROPS = new Set(['rug', 'tiles', 'rope']);
+
+function groups(bp) {
+  const seen = new Uint8Array(ROOM * ROOM);
+  const out = [];
+  for (let i = 0; i < ROOM * ROOM; i += 1) {
+    const prop = bp.prop[i];
+    if (!prop || FLAT_PROPS.has(prop) || seen[i]) continue;
+    const stack = [i];
+    seen[i] = 1;
+    const cells = [];
+    while (stack.length) {
+      const at = stack.pop();
+      cells.push(at);
+      const x = at % ROOM;
+      const y = (at - x) / ROOM;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= ROOM || ny >= ROOM) continue;
+        const ni = ny * ROOM + nx;
+        if (seen[ni] || bp.prop[ni] !== prop) continue;
+        seen[ni] = 1;
+        stack.push(ni);
+      }
+    }
+    const xs = cells.map((c) => c % ROOM);
+    const ys = cells.map((c) => Math.floor(c / ROOM));
+    const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, h: Math.max(...ys) - Math.min(...ys) + 1 };
+    const square = box.w === box.h && cells.length === box.w * box.h;
+    if (ROUND_PROPS.has(prop) && !(square && box.w === 2)) {
+      for (const c of cells) out.push({ prop, x: c % ROOM, y: Math.floor(c / ROOM), w: 1, h: 1 });
+    } else out.push({ prop, ...box });
+  }
+  return out;
+}
+
+function paintWalls(ctx, bp, s) {
+  for (let y = 0; y < ROOM; y += 1) {
+    for (let x = 0; x < ROOM; x += 1) {
+      const k = bp.kind[y * ROOM + x];
+      if (k !== T_WALL) continue;
+      const edge = x === 0 || y === 0 || x === ROOM - 1 || y === ROOM - 1;
+      ctx.fillStyle = edge ? '#4b3326' : '#5a4030';
+      ctx.fillRect(x * s, y * s, s, s);
+    }
+  }
+  // A bevel along the inner face of the outer walls gives them height.
+  ctx.fillStyle = 'rgba(255,225,180,0.22)';
+  ctx.fillRect(s, s - Math.max(2, s * 0.14), s * 8, Math.max(2, s * 0.14));
+  ctx.fillRect(s - Math.max(2, s * 0.14), s, Math.max(2, s * 0.14), s * 8);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(s, s * 9, s * 8, Math.max(2, s * 0.12));
+  ctx.fillRect(s * 9, s, Math.max(2, s * 0.12), s * 8);
+  // Wainscot stripe on the wall tops.
+  ctx.strokeStyle = 'rgba(255,220,170,0.14)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(s * 0.35, s * 0.35, s * 9.3, s * 9.3);
+}
+
+function paintDoors(ctx, bp, s) {
+  for (let y = 0; y < ROOM; y += 1) {
+    for (let x = 0; x < ROOM; x += 1) {
+      if (bp.kind[y * ROOM + x] !== T_DOOR) continue;
+      ctx.fillStyle = 'rgba(40,25,15,0.35)';
+      if (y === 0 || y === ROOM - 1) ctx.fillRect(x * s, y * s + s * 0.42, s, s * 0.16);
+      else ctx.fillRect(x * s + s * 0.42, y * s, s * 0.16, s);
+    }
+  }
+}
+
+function paintRugs(ctx, bp, s) {
+  const rugAt = (x, y) => x >= 0 && y >= 0 && x < ROOM && y < ROOM && bp.prop[y * ROOM + x] === 'rug';
+  ctx.save();
+  ctx.fillStyle = floorPattern(ctx, 'rug', s);
+  for (let y = 0; y < ROOM; y += 1) for (let x = 0; x < ROOM; x += 1) if (rugAt(x, y)) ctx.fillRect(x * s, y * s, s, s);
+  ctx.strokeStyle = '#d9b75f';
+  ctx.lineWidth = Math.max(1.5, s * 0.1);
+  for (let y = 0; y < ROOM; y += 1) {
+    for (let x = 0; x < ROOM; x += 1) {
+      if (!rugAt(x, y)) continue;
+      ctx.beginPath();
+      if (!rugAt(x, y - 1)) { ctx.moveTo(x * s, y * s + 1); ctx.lineTo(x * s + s, y * s + 1); }
+      if (!rugAt(x, y + 1)) { ctx.moveTo(x * s, y * s + s - 1); ctx.lineTo(x * s + s, y * s + s - 1); }
+      if (!rugAt(x - 1, y)) { ctx.moveTo(x * s + 1, y * s); ctx.lineTo(x * s + 1, y * s + s); }
+      if (!rugAt(x + 1, y)) { ctx.moveTo(x * s + s - 1, y * s); ctx.lineTo(x * s + s - 1, y * s + s); }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  for (let y = 0; y < ROOM; y += 1) {
+    for (let x = 0; x < ROOM; x += 1) {
+      if (bp.prop[y * ROOM + x] !== 'tiles') continue;
+      ctx.fillStyle = floorPattern(ctx, 'marble', s);
+      ctx.fillRect(x * s, y * s, s, s);
+    }
+  }
+}
+
+function paintRopes(ctx, bp, s) {
+  for (const rope of bp.ropes) {
+    const x = rope.x * s;
+    const y = rope.y * s;
+    ctx.strokeStyle = '#b3202f';
+    ctx.lineWidth = Math.max(2, s * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.45);
+    ctx.lineTo(x, y + s * 0.15);
+    ctx.stroke();
+    ctx.fillStyle = '#e6b84a';
+    ctx.beginPath();
+    ctx.arc(x, y + s * 0.25, s * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** The room's painted block at tile size s (cached). */
+export function roomPicture(room, s) {
+  const key = `${room.bp.id}:${s}`;
+  if (cache.has(key)) return cache.get(key);
+  const bp = room.bp;
+  const canvas = canvasOf(ROOM * s, ROOM * s);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = floorPattern(ctx, bp.floor, s);
+  ctx.fillRect(0, 0, ROOM * s, ROOM * s);
+  paintRugs(ctx, bp, s);
+  paintDoors(ctx, bp, s);
+  paintWalls(ctx, bp, s);
+  const rng = createRng(bp.id.length * 131 + s);
+  for (const g of groups(bp)) paintFurniture(ctx, g.prop, g.x * s, g.y * s, g.w * s, g.h * s, s, rng);
+  paintRopes(ctx, bp, s);
+  // Brass corner caps: every room is a tile of the puzzle.
+  ctx.fillStyle = '#e0b85a';
+  const cap = Math.max(3, s * 0.32);
+  for (const [cx, cy] of [[0, 0], [ROOM * s - cap, 0], [0, ROOM * s - cap], [ROOM * s - cap, ROOM * s - cap]]) {
+    ctx.fillRect(cx, cy, cap, cap);
+  }
+  ctx.strokeStyle = 'rgba(20,12,8,0.9)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, ROOM * s - 2, ROOM * s - 2);
+  cache.set(key, canvas);
+  return canvas;
+}

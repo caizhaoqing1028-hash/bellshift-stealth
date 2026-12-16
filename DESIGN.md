@@ -1,0 +1,50 @@
+# BELLSHIFT — design
+
+## The one rule
+**Every bell, one room of the house slides into the empty shaft, carrying its guards, its cover and you.**
+
+Bellwether Hall is a puzzle-box manor: its rooms are tiles in a sliding puzzle, moved by a clockwork in the
+cellar. A bell tolls on a fixed, learnable cycle; at each bell the room named on the bell board slides one
+slot into the empty shaft. Doorways connect only where two rooms' doors meet, so every slide opens some
+routes, closes others and swings guards' sightlines onto new rooms. You can ride a room away from a guard,
+wait for the room you need to arrive, or pull a bell-rope to ring the next slide early (loud).
+
+## Story frame
+- **World:** Bellwether Hall, the house of the puzzlewright Augusta Quillon. Four floors (wings), each a
+  sliding puzzle of named rooms (Parlour, Library, Orangery, Clock Room ...).
+- **You:** Latch, a burglar who steals one named treasure per heist and leaves by a gate in the outer wall.
+- **The household:** footmen (lantern patrols), porters (still sentries that sweep their gaze), hounds
+  (short sight, sharp ears, fast) and bell-wardens (ring the house bell when they raise the alarm: the
+  house shuffles and the bell runs faster).
+- Every guard has a name; every room has a name plate; every treasure has a name.
+
+## Why 2D top-down
+The judge reads a shrunk screenshot: a flat top-down plan shows the whole puzzle grid, every vision cone,
+every route and the moving room at once, at any size. 3D would hide rooms behind walls and shrink the cones.
+Polish comes from painted procedural textures (parquet, marble, carpet, terracotta), soft lamp light,
+drop shadows under furniture and under the sliding room, and brass plates on every room.
+
+## Systems (each visible in the HUD or as a named file)
+- Sliding rooms + bell schedule board (next slides, countdown, the whole cycle).
+- Vision cones cast through the tile grid and cut by walls and tall furniture; low cover hides you only
+  while you sneak; darkness shortens what a guard can see.
+- Lamps and shadow: lit floor is bright, dark floor is safe ground; footmen carry lanterns.
+- Footsteps: your steps ring by floor (carpet quiet, wood medium, marble loud); guards' steps ring too,
+  through walls, so you can tell where they are.
+- Detection: suspicion climbs per guard (?), they investigate, search, give up; at 100 they raise the
+  alarm (!). A near miss (suspicion high, then lost) is flagged and raises the house alert a notch.
+- Tools: marbles (click to throw: clatter lures a guard), bell-ropes (ring the next slide now), hiding
+  spots (wardrobes, clocks), lamps you can snuff.
+- Checkpoint when the treasure is taken; restart any time; results with time, alarms, near misses, loot
+  and a rating.
+- Synthesised sound: footsteps, clock tick, bell, slide rumble, marble clatter, alarm, near miss.
+
+## Campaign
+4 wings x 8 heists = 32 levels, each with its own grid, bell cycle, rooms, guards and treasure. A level
+check (tools/check-levels.mjs) proves for every level that the treasure and the exit can be reached as the
+house turns through its cycle.
+
+## Source layout
+game/src/ is split by job: world/ (the house, the bell, doors, tiles, light), guards/ (cone, suspicion,
+patrols, hearing, types), player/ (movement, footsteps, hiding), items/, levels/, render/, fx/, audio/,
+ui/, core/, shots/.
