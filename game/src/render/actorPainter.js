@@ -92,6 +92,12 @@ export function paintGuard(ctx, L, guard, time) {
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
   const big = s * 1.32;
+  // A pale halo so every guard stands out against any floor.
+  ctx.strokeStyle = 'rgba(255,250,235,0.85)';
+  ctx.lineWidth = Math.max(2, s * 0.12);
+  ctx.beginPath();
+  ctx.arc(x, y, s * 0.58, 0, Math.PI * 2);
+  ctx.stroke();
   if (guard.kind === 'hound') paintHound(ctx, x, y, big, guard.facing, guard);
   else paintPerson(ctx, x, y, big, guard.facing, guard.type.coat, guard.type.trim, guard.kind === 'porter' ? '#3a2552' : guard.kind === 'warden' ? '#0d4d45' : '#2a1414');
   if (guard.lantern) {

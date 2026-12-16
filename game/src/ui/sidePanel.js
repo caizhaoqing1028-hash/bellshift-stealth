@@ -4,7 +4,7 @@
 import { FONT_SANS } from '../render/housePainter.js';
 import { bellBoardHeight, paintBellBoard } from './bellBoardPanel.js';
 import { paintWatchRoster } from './watchRoster.js';
-import { paintFloorLegend } from './floorLegend.js';
+import { LEGEND_ROWS, paintFloorLegend } from './floorLegend.js';
 
 function card(ctx, x, y, w, h) {
   ctx.fillStyle = 'rgba(255,240,210,0.05)';
@@ -40,8 +40,8 @@ export function paintSidePanel(ctx, L, state, time) {
   y += rosterH + 8;
 
   const left = p.y + p.h - y - 44;
-  const rowH = Math.max(15, Math.min(19, Math.floor((left - 34) / 8)));
-  const legendH = 30 + rowH * 8;
+  const rowH = Math.max(15, Math.min(19, Math.floor((left - 34) / LEGEND_ROWS)));
+  const legendH = 30 + rowH * LEGEND_ROWS;
   if (left >= legendH) {
     card(ctx, x - 8, y, w + 16, legendH);
     paintFloorLegend(ctx, x, y + 6, w, rowH);

@@ -10,7 +10,8 @@ const ENTRIES = [
   ['hide', 'wardrobe · clock · curtain: hide [E]'],
   ['lamp', 'lamplight: you are seen from afar'],
   ['dark', 'dark floor: seen only up close'],
-  ['ring', 'a step: rug hushes, marble rings'],
+  ['ring', 'your step: rug hushes, marble rings'],
+  ['guardring', "a guard's step, heard through walls"],
   ['shut', 'barred door: no room beyond it'],
 ];
 
@@ -61,6 +62,14 @@ function icon(ctx, kind, x, y) {
     ctx.beginPath();
     ctx.arc(x, y, 7, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (kind === 'guardring') {
+    ctx.strokeStyle = 'rgba(255,178,80,0.95)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
   } else if (kind === 'shut') {
     ctx.fillStyle = '#28242c';
     ctx.fillRect(x - 8, y - 5, 16, 10);
@@ -74,6 +83,8 @@ function icon(ctx, kind, x, y) {
   }
   ctx.restore();
 }
+
+export const LEGEND_ROWS = ENTRIES.length;
 
 export function paintFloorLegend(ctx, x, y, w, rowH = 19) {
   ctx.fillStyle = '#e8c46a';

@@ -19,12 +19,12 @@ export function paintSoundRings(ctx, L, state) {
     const style = STYLE[ring.kind] ?? STYLE.step;
     const k = Math.min(1, ring.t / 0.9);
     const radius = ring.r * (0.25 + 0.75 * Math.sqrt(k));
-    const alpha = (1 - k) * (ring.kind === 'guardStep' ? 0.75 : 0.9);
+    const alpha = (1 - k) * 0.95;
     const [r, g, b] = style.color;
     const x = L.ox + ring.x * s;
     const y = L.oy + ring.y * s;
     ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
-    ctx.lineWidth = Math.max(1.5, s * (ring.kind === 'guardStep' ? 0.07 : 0.1));
+    ctx.lineWidth = Math.max(2, s * (ring.kind === 'guardStep' ? 0.12 : 0.1));
     if (ring.kind === 'guardStep') ctx.setLineDash([s * 0.2, s * 0.12]);
     ctx.beginPath();
     ctx.arc(x, y, radius * s, 0, Math.PI * 2);

@@ -96,7 +96,14 @@ function runGame() {
 
     if (app.screen === 'title') {
       if (presses.includes('Enter') || presses.includes('Space') || clicks.length) app.screen = 'campaign';
-      paintTitleScreen(ctx, canvas.width, canvas.height, app.time);
+      // Behind the title, a real house of the campaign keeps turning: its bell, its rooms, its guards.
+      if (!app.titleHouse) app.titleHouse = createHeist(LEVEL_BY_ID['II-5'] ?? LEVELS[0]);
+      app.titleAcc = (app.titleAcc ?? 0) + dt;
+      while (app.titleAcc >= STEP) {
+        stepHeist(app.titleHouse, IDLE_INTENT, STEP);
+        app.titleAcc -= STEP;
+      }
+      paintTitleScreen(ctx, canvas.width, canvas.height, app.time, app.titleHouse);
     } else if (app.screen === 'campaign') {
       const cols = 8;
       if (presses.includes('ArrowRight') || presses.includes('KeyD')) app.campaignSelect = Math.min(LEVELS.length - 1, app.campaignSelect + 1);
@@ -119,12 +126,17 @@ function runGame() {
         if (presses.includes('KeyV')) app.view.routes = !app.view.routes;
         if (presses.includes('KeyR')) startLevel(app.level);
         let intent = intentFrom(presses, clicks, L);
+        // One-shot actions wait for the next simulation step, so a fast display never drops a click.
+        if (intent.interact) app.pendingInteract = true;
+        if (intent.throwAt) app.pendingThrow = intent.throwAt;
         accumulator += dt;
         while (accumulator >= STEP && app.screen === 'play') {
+          intent = { ...intent, interact: !!app.pendingInteract, throwAt: app.pendingThrow ?? null };
+          app.pendingInteract = false;
+          app.pendingThrow = null;
           if (app.pilot) intent = autopilotIntent(app.heist, app.pilot);
           const events = stepHeist(app.heist, intent, STEP);
           sound.play(app.heist, events);
-          intent = { ...intent, interact: false, throwAt: null };
           accumulator -= STEP;
           if (app.heist.status === 'escaped') {
             app.screen = 'results';

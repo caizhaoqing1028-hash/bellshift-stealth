@@ -14,6 +14,7 @@ import { LEVELS } from '../levels/campaign.js';
 import { planSlide } from '../world/slidingHouse.js';
 import { cloneHeistState } from '../heist/checkpoints.js';
 import { playLure } from './lureScene.js';
+import { playDuck } from './coverScene.js';
 import { recordResult } from '../core/progressSave.js';
 import { createRng } from '../core/rng.js';
 import { nextBellLetter } from '../world/bellSchedule.js';
@@ -92,7 +93,9 @@ export async function stageShot(name, ctx, canvas) {
   const w = canvas.width;
   const h = canvas.height;
   if (name === 'title') {
-    await paintTwice(() => paintTitleScreen(ctx, w, h, Number(params.get('t') ?? 2.3)));
+    const backdrop = createHeist(LEVEL_BY_ID['II-5'] ?? LEVELS[0]);
+    playForward(backdrop, Number(params.get('t') ?? 8.5), null, { idle: true });
+    await paintTwice(() => paintTitleScreen(ctx, w, h, 2.3, backdrop));
     return;
   }
   if (name === 'campaign') {
@@ -110,6 +113,13 @@ export async function stageShot(name, ctx, canvas) {
   let state = createHeist(level);
   if (name === 'nearmiss') {
     state = stageNearMiss(state, Number(params.get('bell') ?? 0), (params.get('tile') ?? '4,4').split(',').map(Number), Number(params.get('slide') ?? 0.45), Number(params.get('lead') ?? 1.7));
+  } else if (name === 'duck') {
+    const bell = Number(params.get('bell') ?? 0);
+    const lead = Number(params.get('lead') ?? 1.6);
+    while (!(state.bell.index === bell && state.bell.phase === 'wait' && state.bell.timer <= lead + 0.9)) stepHeist(state, HOLD, STEP);
+    state = cloneHeistState(state, createRng(13));
+    const [x, y] = (params.get('at') ?? '5,5').split(',').map(Number);
+    playDuck(state, x, y, 0.75, 3.2, Number(params.get('slide') ?? 0.35));
   } else if (name === 'results') {
     playForward(state, 400, (s) => s.status === 'escaped', { ride: params.has('ride') });
   } else if (name === 'alarm') {
