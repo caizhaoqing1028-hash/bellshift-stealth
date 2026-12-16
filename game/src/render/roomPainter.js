@@ -5,10 +5,16 @@ import { ROOM, T_DOOR, T_WALL } from '../world/furnitureCover.js';
 import { canvasOf, floorPattern } from './floorTextures.js';
 import { paintFurniture } from './furniturePainter.js';
 import { createRng } from '../core/rng.js';
+import { FONT_SANS } from './textStyle.js';
 
 const cache = new Map();
 const ROUND_PROPS = new Set(['planter', 'barrel', 'crate', 'lamp', 'pillar']);
 const FLAT_PROPS = new Set(['rug', 'tiles', 'rope']);
+// Everything that keeps you out of sight wears one colour, mint: a rim round low furniture you can
+// sneak behind, and a rim with an [E] badge on the wardrobes, clocks and curtains you can hide in.
+const LOW_COVER = new Set(['table', 'sofa', 'crate', 'planter', 'piano', 'desk', 'bed', 'fountain', 'barrel', 'lamp']);
+const HIDE_SPOTS = new Set(['wardrobe', 'clock', 'curtain']);
+export const COVER_MINT = '#78f5c4';
 
 function groups(bp) {
   const seen = new Uint8Array(ROOM * ROOM);
@@ -107,6 +113,36 @@ function paintRugs(ctx, bp, s) {
   }
 }
 
+function paintCoverMarks(ctx, g, s) {
+  const hide = HIDE_SPOTS.has(g.prop);
+  if (!hide && !LOW_COVER.has(g.prop)) return;
+  const inset = s * 0.04;
+  ctx.save();
+  ctx.strokeStyle = hide ? 'rgba(120,245,196,0.95)' : 'rgba(120,245,196,0.7)';
+  ctx.lineWidth = Math.max(1.5, s * (hide ? 0.11 : 0.08));
+  ctx.beginPath();
+  ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
+  ctx.stroke();
+  if (hide) {
+    const r = Math.max(4, s * 0.27);
+    const bx = (g.x + g.w) * s - r * 0.9;
+    const by = g.y * s + r * 0.9;
+    ctx.fillStyle = COVER_MINT;
+    ctx.strokeStyle = 'rgba(10,30,22,0.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0b2219';
+    ctx.font = `900 ${Math.max(7, Math.round(r * 1.25))}px ${FONT_SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('E', bx, by + 0.5);
+  }
+  ctx.restore();
+}
+
 function paintRopes(ctx, bp, s) {
   for (const rope of bp.ropes) {
     const x = rope.x * s;
@@ -137,7 +173,9 @@ export function roomPicture(room, s) {
   paintDoors(ctx, bp, s);
   paintWalls(ctx, bp, s);
   const rng = createRng(bp.id.length * 131 + s);
-  for (const g of groups(bp)) paintFurniture(ctx, g.prop, g.x * s, g.y * s, g.w * s, g.h * s, s, rng);
+  const pieces = groups(bp);
+  for (const g of pieces) paintFurniture(ctx, g.prop, g.x * s, g.y * s, g.w * s, g.h * s, s, rng);
+  for (const g of pieces) paintCoverMarks(ctx, g, s);
   paintRopes(ctx, bp, s);
   // Brass corner caps: every room is a tile of the puzzle.
   ctx.fillStyle = '#e0b85a';

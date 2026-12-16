@@ -41,6 +41,8 @@ export function createGuard(state, spec, id) {
     lantern: type.lantern,
     heard: null,
     heardLast: false,
+    heardKind: null,
+    cooling: false,
     bark: null,
     walked: 0,
     stepAcc: 0,

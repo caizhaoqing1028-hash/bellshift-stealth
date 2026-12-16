@@ -216,6 +216,30 @@ const PAINTERS = {
   },
 };
 
+// Floors stay quiet so the people on them are loud: each pattern is pulled toward its own average
+// colour (half the contrast of a chequer) and dimmed, under the guards, cones and lamplight.
+const CALM = 0.42;
+const DIM = 'rgb(216,212,224)';
+
+function calmFloor(ctx, size) {
+  const data = ctx.getImageData(0, 0, size, size).data;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  const n = data.length / 4;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+  }
+  ctx.fillStyle = `rgba(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)},${CALM})`;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = DIM;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 /** A repeating floor pattern for a kind of floor at this tile size. */
 export function floorPattern(ctx, floor, tile) {
   const key = `${floor}:${tile}`;
@@ -225,7 +249,9 @@ export function floorPattern(ctx, floor, tile) {
     const sctx = scratch.getContext('2d');
     const size = painter(sctx, tile, createRng(floor.length * 977 + tile));
     const sized = canvasOf(size, size);
-    sized.getContext('2d').drawImage(scratch, 0, 0);
+    const zctx = sized.getContext('2d', { willReadFrequently: true });
+    zctx.drawImage(scratch, 0, 0);
+    calmFloor(zctx, Math.round(size));
     cache.set(key, sized);
   }
   return ctx.createPattern(cache.get(key), 'repeat');

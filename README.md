@@ -14,7 +14,9 @@ bell board, ride a room out of a guard's gaze, or pull a bell-rope to make the h
 - Vision cones cut by walls and tall furniture; low furniture hides you while you sneak; lamplight shows
   you, the dark keeps you
 - Footsteps ring by floor (rug quiet, marble loud), and guards' footsteps ring through walls
-- Suspicion that climbs, investigates, searches and gives up, and only then the alarm; near misses flagged
+- Suspicion that climbs, investigates, searches and gives up, and only then the alarm; each near miss says
+  how you got away; a searching guard's target (the CLINK he heard, where he last saw you) is drawn
+- The alarm is heard: the house bell carries through every wall and the household comes running
 - Marbles to lure, wardrobes, clocks and curtains to hide in, lamps to snuff, checkpoints, ratings
 - All art painted in code, all sound synthesised; no files loaded but the game's own
 
@@ -29,7 +31,8 @@ Controls: WASD move · SHIFT sneak · SPACE run · E hide / pull rope / snuff la
 V show every patrol route · R restart · ESC pause.
 
 Tools: `node tools/check-levels.mjs` proves every heist can be done as the house turns; `node tools/smoke-test.mjs`
-plays every heist with the autopilot thief; `node tools/shoot.mjs` takes the screenshots.
+plays every heist with the autopilot thief; `node tools/shoot.mjs` takes the screenshots (true frames of the
+game, staged with its own rules; `tools/find-cover.mjs` and `tools/find-alarm.mjs` pick the moments).
 
 ---
 

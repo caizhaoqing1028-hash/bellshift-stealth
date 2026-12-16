@@ -1,8 +1,9 @@
 // Sound. Every footstep, marble and bell-rope is a noise with a radius; carpet swallows a step and
-// marble rings it out. A guard inside the radius hears it (a wall in between muffles it) and turns
-// to look, or walks over. A room sliding with its doors shut is sealed: nothing crosses in or out.
+// marble rings it out. A guard inside the radius hears it (a wall in between muffles it, though not
+// the alarm bell) and turns to look, or walks over. A room sliding with its doors shut is sealed:
+// nothing crosses in or out.
 
-import { spaceFor } from '../world/tileGrid.js';
+import { spaceFor } from '../world/slidingHouse.js';
 import { clearSightLine } from '../world/lineOfSight.js';
 import { MAT_HARD, MAT_SOFT } from '../world/furnitureCover.js';
 
@@ -24,7 +25,7 @@ export function makeNoise(state, noise) {
     if (d > reach) continue;
     const space = spaceFor(state, guard.riding);
     const muffled = !clearSightLine(space.kindAt, guard.x - space.ox, guard.y - space.oy, noise.x - space.ox, noise.y - space.oy);
-    if (muffled) reach *= 0.62;
+    if (muffled && noise.kind !== 'alarmBell') reach *= 0.62;
     if (d > reach) continue;
     guard.heard = { x: noise.x, y: noise.y, kind: noise.kind, loud: noise.r, t: state.time };
   }

@@ -50,8 +50,17 @@ export function paintCampaignMap(ctx, w, h, selected, time) {
   const guards = new Set();
   for (const l of LEVELS) for (const gd of l.guards) guards.add(`${l.id}:${gd[1]}`);
   ctx.fillStyle = '#c9a24c';
-  ctx.font = `800 15px ${FONT_SANS}`;
-  ctx.fillText(`${LEVELS.length} HEISTS · ${WINGS.length} FLOORS · ${ROOM_TEMPLATES.length} ROOMS · ${guards.size} GUARDS ON DUTY · 4 KINDS OF GUARD`, 32, 110);
+  ctx.font = `700 14px ${FONT_SANS}`;
+  ctx.fillText(`${guards.size} guards on duty across the house · footmen, porters, hounds and bell-wardens`, 32, 110);
+  // The size of the campaign, said big enough to read from across the room.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffd36a';
+  ctx.font = `900 68px ${FONT_SERIF}`;
+  ctx.fillText(`${LEVELS.length} HEISTS`, w - 30, 54);
+  ctx.fillStyle = '#f0dcb0';
+  ctx.font = `800 20px ${FONT_SANS}`;
+  ctx.fillText(`${WINGS.length} FLOORS · ${ROOM_TEMPLATES.length} ROOMS · 4 KINDS OF GUARD`, w - 32, 106);
+  ctx.textAlign = 'left';
 
   WINGS.forEach((wing, wi) => {
     const y = g.top + wi * (g.ch + g.gap);

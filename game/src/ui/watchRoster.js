@@ -38,14 +38,19 @@ export function paintWatchRoster(ctx, x, y, w, state) {
     ctx.font = `800 13px ${FONT_SANS}`;
     ctx.fillText(guard.name, x + 18, row);
     const nameW = ctx.measureText(guard.name).width;
+    const activity = guardActivity(guard);
+    const trend = guard.cooling && guard.state !== 'alarm' ? ' ↓' : '';
+    const status = pct > 1 ? `${activity} ${pct}%${trend}` : activity;
+    ctx.font = `800 11px ${FONT_SANS}`;
+    const statusW = ctx.measureText(status).width;
     ctx.fillStyle = '#a99674';
     ctx.font = `600 11px ${FONT_SANS}`;
-    ctx.fillText(guard.type.label, x + 24 + nameW, row);
-    const activity = guardActivity(guard);
+    // The guard's kind goes between name and status only if it fits there.
+    if (x + 24 + nameW + ctx.measureText(guard.type.label).width < x + w - statusW - 8) ctx.fillText(guard.type.label, x + 24 + nameW, row);
     ctx.textAlign = 'right';
     ctx.font = `800 11px ${FONT_SANS}`;
     ctx.fillStyle = guard.state === 'alarm' ? '#ff5a4a' : guard.state === 'patrol' || guard.state === 'return' ? '#8fd8b0' : '#ffb23a';
-    ctx.fillText(pct > 1 ? `${activity} ${pct}%` : activity, x + w, row);
+    ctx.fillText(status, x + w, row);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.1)';
     ctx.fillRect(x + 18, row + 9, w - 18, 4);

@@ -2,7 +2,7 @@
 // carries further on marble and stone than on a rug; a guard who hears it walks over to look, which
 // is how you pull a footman off his round or a porter off his post.
 
-import { spaceFor } from '../world/tileGrid.js';
+import { spaceFor } from '../world/slidingHouse.js';
 import { castSightRay } from '../world/lineOfSight.js';
 import { floorLoudness, makeNoise } from '../guards/hearing.js';
 

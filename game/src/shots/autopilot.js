@@ -4,16 +4,14 @@
 // open it waits for the bell to bring one.
 
 import { findTilePath } from '../guards/patrolRoutes.js';
-import { gateCentre } from '../world/tileGrid.js';
 import { pickupPosition } from '../items/treasureAndSilver.js';
-import { spaceFor } from '../world/tileGrid.js';
 import { clearSightLine } from '../world/lineOfSight.js';
 import { angleGap } from '../guards/visionCone.js';
 import { DARK_SIGHT, isLit, lightLevelAt } from '../world/lightAndShadow.js';
 import { ROOM, T_GATE, blocksFeet } from '../world/furnitureCover.js';
-import { cloneHouse, landSlide, planSlide, slideRoomIntoShaft } from '../world/slidingHouse.js';
+import { cloneHouse, landSlide, planSlide, slideRoomIntoShaft, spaceFor } from '../world/slidingHouse.js';
 import { nextBellLetter } from '../world/bellSchedule.js';
-import { buildTileGrid } from '../world/tileGrid.js';
+import { buildTileGrid, gateCentre } from '../world/tileGrid.js';
 
 function walkableForThief(grid, x, y) {
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return false;

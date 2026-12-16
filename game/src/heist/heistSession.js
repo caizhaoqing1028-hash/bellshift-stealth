@@ -3,22 +3,22 @@
 // every guard looks, listens and moves, marbles land, loot is taken, and what happened is returned as
 // events for the screen and the sound to show.
 
-import { advanceSlide, createHouse, landSlide, planSlide, slideRoomIntoShaft } from '../world/slidingHouse.js';
+import { advanceSlide, createHouse, landSlide, planSlide, slideRoomIntoShaft, spaceFor } from '../world/slidingHouse.js';
 import { SLIDE_SECONDS, bellLanded, createBell, hurryBell, nextBellLetter, stepBell } from '../world/bellSchedule.js';
-import { parseGate } from '../world/doorways.js';
 import { castVisionCone } from '../guards/visionCone.js';
-import { houseAlert, updateGuard } from '../guards/suspicionAndAlarm.js';
+import { NEAR_MISS_WORDS, houseAlert, updateGuard } from '../guards/suspicionAndAlarm.js';
 import { makeNoise } from '../guards/hearing.js';
 import { guardFootsteps, thiefFootsteps } from '../player/footsteps.js';
-import { climbIn, climbOut, followHidingPlace, hidingPlaceNear } from '../player/hidingPlaces.js';
 import { throwMarble, updateMarbles } from '../items/marbles.js';
+import { climbIn, climbOut, followHidingPlace, hidingPlaceNear } from '../player/hidingPlaces.js';
 import { bellRopeNear, pullBellRope } from '../items/bellRopes.js';
 import { collectPickups, placeTreasure, takePickups } from '../items/treasureAndSilver.js';
 import { loadCheckpoint, saveCheckpoint } from './checkpoints.js';
 import { scoreHeist } from './scoring.js';
 import { TEMPLATE_BY_ID } from '../levels/roomTemplates.js';
 import { ROOM, T_GATE } from '../world/furnitureCover.js';
-import { buildTileGrid, evictFromShutDoor, gateCentre, gateTiles, spaceFor } from '../world/tileGrid.js';
+import { buildTileGrid, evictFromShutDoor, gateCentre, gateTiles } from '../world/tileGrid.js';
+import { parseGate } from '../world/doorways.js';
 import { bakeLampPools, lampWithinReach, lightLevelAt, snuffLamp } from '../world/lightAndShadow.js';
 import { createGuard } from '../guards/household.js';
 import { createThief, moveThief } from '../player/thief.js';
@@ -79,8 +79,8 @@ export function createHeist(level) {
   return state;
 }
 
-export function banner(state, text, kind = 'info', sub = '') {
-  state.banners.unshift({ text, sub, kind, t: kind === 'near' ? 2.8 : 2.4, age: 0 });
+export function banner(state, text, kind = 'info', sub = '', splash = null) {
+  state.banners.unshift({ text, sub, kind, splash, t: kind === 'near' ? 2.8 : splash ? 3.2 : 2.4, age: 0 });
   if (state.banners.length > 3) state.banners.length = 3;
 }
 
@@ -218,18 +218,24 @@ function handleEvents(state) {
     if (e.type === 'alarm') {
       const guard = state.guards[e.guard];
       state.stats.alarms += 1;
-      banner(state, `${guard.name.toUpperCase()} RAISES THE ALARM`, 'alarm', 'Break his line of sight and hide');
-      if (guard.kind === 'hound') makeNoise(state, { x: guard.x, y: guard.y, r: 6, kind: 'bark', riding: guard.riding });
+      state.lastAlarm = { guard: e.guard, name: guard.name, rings: !!e.rings, t: state.time };
+      // The alarm is heard: a bell-warden's house bell carries furthest, a hound's bark and a footman's
+      // shout less far, and every guard in earshot comes to look.
+      const call = e.rings ? { r: 10, kind: 'alarmBell' } : guard.kind === 'hound' ? { r: 6, kind: 'bark' } : { r: 5.5, kind: 'shout' };
+      makeNoise(state, { x: guard.x, y: guard.y, ...call, riding: guard.riding });
       if (e.rings) {
         hurryBell(state.bell);
-        banner(state, 'THE HOUSE BELL RINGS', 'alarm', 'The rooms shuffle faster');
+        banner(state, `${guard.name.toUpperCase()} RINGS THE HOUSE BELL`, 'alarm', 'The rooms shuffle faster · break his line of sight and hide', 'ALARM BELL!');
+      } else {
+        banner(state, `${guard.name.toUpperCase()} RAISES THE ALARM`, 'alarm', 'Break his line of sight and hide', 'ALARM!');
       }
     } else if (e.type === 'nearMiss') {
       const guard = state.guards[e.guard];
       state.stats.nearMisses += 1;
       state.stirUntil = state.time + 6;
       state.lastNearMiss = { ...e, name: guard.name, t: state.time };
-      banner(state, `NEAR MISS · ${guard.name.toUpperCase()} ${e.pct}%`, 'near', 'He lost you. The house stirs.');
+      const words = NEAR_MISS_WORDS[e.why] ?? NEAR_MISS_WORDS.sight;
+      banner(state, `NEAR MISS · ${guard.name.toUpperCase()} LOST YOU`, 'near', `${words.line} · the house stirs`);
     } else if (e.type === 'caught' && state.status === 'play') {
       state.status = 'caught';
       state.statusTimer = 1.9;

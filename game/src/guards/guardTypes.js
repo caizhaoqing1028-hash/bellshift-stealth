@@ -97,3 +97,6 @@ export const BARKS = {
     calm: ['All quiet on the board.'],
   },
 };
+
+// Each kind of guard carries its own lines, so whoever reads a guard's type can make him talk.
+for (const [kind, type] of Object.entries(GUARD_TYPES)) type.barks = BARKS[kind] ?? {};

@@ -2,7 +2,7 @@
 // furniture, so it bends around the room exactly as the drawing shows. A thief inside it is seen when
 // lit; in the dark only up close; and not at all while sneaking behind low cover or hiding in a cupboard.
 
-import { spaceFor } from '../world/tileGrid.js';
+import { spaceFor } from '../world/slidingHouse.js';
 import { clearSightLine, lowCoverBefore, sightFan } from '../world/lineOfSight.js';
 import { DARK_SIGHT, isLit } from '../world/lightAndShadow.js';
 

@@ -4,7 +4,6 @@
 //   ... and only at 100% -> ALARM (!), when he gives chase.
 // Slipping out of sight while the meter is high is a NEAR MISS: flagged on screen, and it stirs the house.
 
-import { BARKS } from './guardTypes.js';
 import { castVisionCone, lookForThief } from './visionCone.js';
 import { patrolPoints, turnToward, walkGuardToward } from './patrolRoutes.js';
 
@@ -16,7 +15,7 @@ const ALARM_SEARCH_SECONDS = 5.5;
 const WAYPOINT_PAUSE = 0.6;
 
 function say(state, guard, mood) {
-  const lines = BARKS[guard.kind]?.[mood];
+  const lines = guard.type.barks?.[mood];
   if (!lines) return;
   const text = lines[Math.floor(state.rng() * lines.length)];
   guard.bark = { text, t: 2.4, mood };
@@ -41,6 +40,26 @@ function enter(state, guard, next) {
   } else if (next === 'search') {
     guard.searchFacing = guard.facing;
   }
+}
+
+/** How a near miss is told: the banner's line under it, and the short callout over the thief. */
+export const NEAR_MISS_WORDS = {
+  slid: { line: 'The bell slid your room out of his sight', callout: (n) => `THE ROOM SLID YOU OUT OF ${n}'S SIGHT` },
+  doors: { line: 'The doors shut between you', callout: (n) => `THE DOORS SHUT ON ${n}` },
+  cover: { line: 'You ducked behind cover', callout: (n) => `DUCKED BEHIND COVER FROM ${n}` },
+  dark: { line: 'You slipped into the dark', callout: (n) => `SLIPPED INTO THE DARK FROM ${n}` },
+  hid: { line: 'You hid just in time', callout: (n) => `HID FROM ${n} JUST IN TIME` },
+  sight: { line: 'You broke his line of sight', callout: (n) => `OUT OF ${n}'S SIGHT` },
+};
+
+/** Why the guard lost you just now: the reason a near miss is named on screen. */
+export function nearMissReason(state, guard, look) {
+  if (look.why === 'hiding') return 'hid';
+  if (look.why === 'cover') return 'cover';
+  if (look.why === 'dark') return 'dark';
+  if (guard.riding !== state.player.riding) return 'slid';
+  if (state.house.closing >= 0) return 'doors';
+  return 'sight';
 }
 
 function sentrySweep(guard, dt) {
@@ -106,18 +125,21 @@ export function updateGuard(state, guard, dt) {
   }
   if (guard.wasSeeing && !look.seen && guard.state !== 'alarm' && guard.suspicion >= NEAR_MISS_AT && guard.nearMissCooldown <= 0) {
     guard.nearMissCooldown = 4;
-    state.events.push({ type: 'nearMiss', guard: guard.id, pct: Math.round(guard.suspicion), x: thief.x, y: thief.y });
+    state.events.push({ type: 'nearMiss', guard: guard.id, pct: Math.round(guard.suspicion), x: thief.x, y: thief.y, why: nearMissReason(state, guard, look) });
   }
   guard.wasSeeing = look.seen;
+  guard.cooling = !look.seen && guard.suspicion > 1;
   guard.peak = Math.max(guard.peak, guard.suspicion);
 
   // Listen.
   const heard = guard.heard;
   guard.heard = null;
   if (heard && guard.state !== 'alarm') {
-    guard.suspicion = Math.max(guard.suspicion, heard.kind === 'clink' || heard.kind === 'bark' ? 42 : 32);
+    const alarmCall = heard.kind === 'alarmBell' || heard.kind === 'shout';
+    guard.suspicion = Math.max(guard.suspicion, alarmCall ? 62 : heard.kind === 'clink' || heard.kind === 'bark' ? 42 : 32);
     guard.target = { x: heard.x, y: heard.y };
     guard.heardLast = true;
+    guard.heardKind = heard.kind;
     if (guard.state !== 'investigate') enter(state, guard, 'investigate');
     else guard.route = null;
   } else if (heard && guard.state === 'alarm' && state.time - (guard.lastSeen ?? -99) > 1.5) {

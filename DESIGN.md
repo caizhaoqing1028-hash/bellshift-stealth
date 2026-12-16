@@ -18,6 +18,16 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
   house shuffles and the bell runs faster).
 - Every guard has a name; every room has a name plate; every treasure has a name.
 
+## Readable at a glance
+- Floors are calmed (pattern contrast halved) so guards, cones and lamplight stand out on them.
+- Everything that keeps you out of sight wears mint: a rim on low furniture you can sneak behind, a
+  rim and an [E] badge on the wardrobes, clocks and curtains you can hide in.
+- Cones are gold while a guard walks his round, orange when he is wary, red at the alarm.
+- A room mid-slide leaves a dashed ghost of its slot, streaks behind it and chevrons ahead, labelled
+  with who is riding; the next slide is an arrow with the seconds left.
+- Panels never cover the house. A wide house gets one panel on the right; a square house gets the bell
+  board and the watch on its left and the key to the floor on its right, so no floor is left bare.
+
 ## Why 2D top-down
 The judge reads a shrunk screenshot: a flat top-down plan shows the whole puzzle grid, every vision cone,
 every route and the moving room at once, at any size. 3D would hide rooms behind walls and shrink the cones.
@@ -32,7 +42,13 @@ drop shadows under furniture and under the sliding room, and brass plates on eve
 - Footsteps: your steps ring by floor (carpet quiet, wood medium, marble loud); guards' steps ring too,
   through walls, so you can tell where they are.
 - Detection: suspicion climbs per guard (?), they investigate, search, give up; at 100 they raise the
-  alarm (!). A near miss (suspicion high, then lost) is flagged and raises the house alert a notch.
+  alarm (!). A near miss (suspicion high, then lost) is flagged, says how you got away (the bell shut
+  the doors, you ducked behind cover, slipped into the dark, hid) and raises the house alert a notch.
+  The side panel explains the ladder: STILL, STIRRING, SEARCHING, ALARM BELL, with the current one lit.
+- What a guard is doing is drawn: a searching guard walks a dotted line to the CLINK he heard, or to a
+  ghost of you where he last saw you, so a lure or a step aside is a plan you can watch work.
+- The alarm is heard: a bell-warden's house bell carries through every wall, a footman shouts, a hound
+  barks, and guards in earshot come running while the bell hurries the slides.
 - Tools: marbles (click to throw: clatter lures a guard), bell-ropes (ring the next slide now), hiding
   spots (wardrobes, clocks), lamps you can snuff.
 - Checkpoint when the treasure is taken; restart any time; results with time, alarms, near misses, loot

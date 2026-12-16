@@ -1,7 +1,8 @@
 // Latch, the thief: walks, sneaks (slow, quiet, ducks behind low furniture) or runs (fast, loud).
 // While the room Latch stands in slides, Latch rides it and walks about inside it, doors shut.
 
-import { moveBody, spaceFor } from '../world/tileGrid.js';
+import { moveBody } from '../world/tileGrid.js';
+import { spaceFor } from '../world/slidingHouse.js';
 
 export const THIEF_SPEED = { sneak: 1.7, walk: 3.0, run: 4.7 };
 export const THIEF_RADIUS = 0.32;

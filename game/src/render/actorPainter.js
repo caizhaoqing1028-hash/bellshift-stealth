@@ -5,6 +5,7 @@
 import { paintLantern } from './lightPainter.js';
 import { pill, FONT_SANS } from './housePainter.js';
 import { isLit } from '../world/lightAndShadow.js';
+import { nearMissShowing } from '../fx/nearMissBanner.js';
 
 function suspicionColor(pct) {
   if (pct >= 100) return '#ff4b3e';
@@ -129,7 +130,8 @@ export function paintGuardTags(ctx, L, guard) {
   const y = L.oy + guard.y * s;
   const fs = Math.max(10, Math.round(s * 0.5));
   const pct = Math.round(guard.suspicion);
-  const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%` : guard.name.toUpperCase();
+  const trend = guard.cooling && guard.state !== 'alarm' ? ' ↓' : '';
+  const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%${trend}` : guard.name.toUpperCase();
   pill(ctx, label, x, y + s * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2);
   let icon = null;
   if (guard.state === 'alarm') icon = { t: '!', bg: '#ff3b30' };
@@ -221,6 +223,7 @@ export function paintThief(ctx, L, state, time) {
 }
 
 export function paintThiefTag(ctx, L, state) {
+  if (nearMissShowing(state)) return;
   const thief = state.player;
   const s = L.s;
   const x = L.ox + thief.x * s;

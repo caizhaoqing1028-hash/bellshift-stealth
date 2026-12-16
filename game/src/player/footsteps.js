@@ -2,7 +2,7 @@
 // hushes it, marble rings it) and guards in reach hear it. Each guard's step rings too, through walls,
 // so you can track a footman pacing the next room before you ever see him.
 
-import { spaceFor } from '../world/tileGrid.js';
+import { spaceFor } from '../world/slidingHouse.js';
 import { STEP_NOISE, floorLoudness, makeNoise } from '../guards/hearing.js';
 
 export const STRIDE = { sneak: 0.55, walk: 0.75, run: 0.95 };

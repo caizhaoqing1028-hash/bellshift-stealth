@@ -1,6 +1,6 @@
 [
-  { "name": "1-near-miss.jpg", "query": "?shot=nearmiss&level=I-7&bell=1&tile=8,4&lead=2.0&slide=0.3" },
-  { "name": "2-lure-and-hide.jpg", "query": "?shot=lure&level=IV-8&at=3,6,3&throw=27.18,3.04&routes=1&after=0.55" },
+  { "name": "1-near-miss.jpg", "query": "?shot=cover&level=I-7&bell=1&lead=2.6&at=9,15&slide=0.45&routes=1" },
+  { "name": "2-alarm-bell.jpg", "query": "?shot=alarm&level=IV-6&at=12&guard=warden&pick=1&ahead=3.8&bolt=60&after=0.2" },
   { "name": "3-campaign.jpg", "query": "?shot=campaign&played=13" },
   { "name": "4-escaped.jpg", "query": "?shot=results&level=III-8&ride=1" }
 ]

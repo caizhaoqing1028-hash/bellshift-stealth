@@ -79,7 +79,7 @@ function runGame() {
     intent.sneak = input.isDown('ShiftLeft', 'ShiftRight');
     intent.run = input.isDown('Space');
     intent.interact = presses.includes('KeyE');
-    const click = clicks.find((c) => c.button === 0 && c.x < L.panel.x && c.y > L.map.y && c.y < L.map.y + L.map.h);
+    const click = clicks.find((c) => c.button === 0 && c.x >= L.map.x && c.x < L.panel.x && c.y > L.map.y && c.y < L.map.y + L.map.h);
     if (click) intent.throwAt = toWorld(L, click.x, click.y);
     return intent;
   }

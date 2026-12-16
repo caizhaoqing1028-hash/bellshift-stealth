@@ -6,7 +6,7 @@ import { ROOM } from '../world/furnitureCover.js';
 import { canvasOf } from './floorTextures.js';
 
 const cache = new Map();
-export const DUSK = 'rgba(12,16,44,0.42)';
+export const DUSK = 'rgba(10,14,40,0.4)';
 
 function poolPath(ctx, pool, s) {
   ctx.beginPath();
@@ -50,8 +50,8 @@ export function roomLight(room, s) {
     poolPath(gc, lamp.pool, s);
     gc.clip();
     const glow = gc.createRadialGradient(cx, cy, 0, cx, cy, r);
-    glow.addColorStop(0, 'rgba(255,214,140,0.42)');
-    glow.addColorStop(0.55, 'rgba(255,190,110,0.16)');
+    glow.addColorStop(0, 'rgba(255,214,140,0.6)');
+    glow.addColorStop(0.55, 'rgba(255,190,110,0.24)');
     glow.addColorStop(1, 'rgba(255,180,100,0)');
     gc.fillStyle = glow;
     gc.fillRect(cx - r, cy - r, r * 2, r * 2);
@@ -59,8 +59,8 @@ export function roomLight(room, s) {
     // The lit edge, drawn as a soft rim so the boundary of "seen" is easy to read.
     gc.save();
     poolPath(gc, lamp.pool, s);
-    gc.strokeStyle = 'rgba(255,220,150,0.22)';
-    gc.lineWidth = Math.max(1, s * 0.06);
+    gc.strokeStyle = 'rgba(255,220,150,0.4)';
+    gc.lineWidth = Math.max(1.2, s * 0.08);
     gc.setLineDash([s * 0.25, s * 0.2]);
     gc.stroke();
     gc.restore();

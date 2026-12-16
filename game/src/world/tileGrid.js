@@ -1,6 +1,6 @@
 // The house as one grid of tiles, rebuilt whenever a bell moves a room or shuts its doors. Walking,
 // pathfinding, sight and sound all read this grid; a body riding the sliding room reads that room's
-// own block instead, with its doors shut, until it lands.
+// own block instead, with its doors shut, until it lands (spaceFor, in world/slidingHouse.js).
 
 import { DOOR_TILES, ROOM, T_DOOR, T_GATE, T_SHUT, T_VOID, MAT_HARD, blocksFeet, blocksSight } from './furnitureCover.js';
 import { doorwayOpen } from './doorways.js';
@@ -56,46 +56,6 @@ export function gateTiles(house, gate) {
 export function gateCentre(house, gate) {
   const [[ax, ay], [bx, by]] = gateTiles(house, gate);
   return { x: (ax + bx) / 2 + 0.5, y: (ay + by) / 2 + 0.5 };
-}
-
-/**
- * A view of the tiles for one body: the house grid, or, while it rides the sliding room, that room's
- * block (doors shut) placed where the room is now. Both answer kindAt(tx, ty) in house tiles.
- */
-export function spaceFor(state, riding) {
-  const grid = state.grid;
-  if (riding && state.house.moving) {
-    const room = state.house.rooms[state.house.moving.room];
-    return {
-      riding: true,
-      ox: room.x,
-      oy: room.y,
-      kindAt(tx, ty) {
-        const lx = tx;
-        const ly = ty;
-        if (lx < 0 || ly < 0 || lx >= ROOM || ly >= ROOM) return T_VOID;
-        const k = room.bp.kind[ly * ROOM + lx];
-        return k === T_DOOR ? T_SHUT : k;
-      },
-      matAt(tx, ty) {
-        if (tx < 0 || ty < 0 || tx >= ROOM || ty >= ROOM) return MAT_HARD;
-        return room.bp.mat[ty * ROOM + tx];
-      },
-    };
-  }
-  return {
-    riding: false,
-    ox: 0,
-    oy: 0,
-    kindAt(tx, ty) {
-      if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return T_VOID;
-      return grid.kind[ty * grid.w + tx];
-    },
-    matAt(tx, ty) {
-      if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return MAT_HARD;
-      return grid.mat[ty * grid.w + tx];
-    },
-  };
 }
 
 export function feetBlockedAt(space, tx, ty) {

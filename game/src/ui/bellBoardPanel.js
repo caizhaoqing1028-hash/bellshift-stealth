@@ -45,7 +45,8 @@ export function paintBellBoard(ctx, x, y, w, state, time) {
   ctx.fillText('THE BELL BOARD', x, y + 10);
   ctx.fillStyle = '#b8a07a';
   ctx.font = `600 11px ${FONT_SANS}`;
-  ctx.fillText(`every ${bell.period}s one room slides`, x + 150, y + 10);
+  const every = `every ${bell.period}s one room slides`;
+  ctx.fillText(ctx.measureText(every).width + 150 <= w ? every : `every ${bell.period}s`, x + 150, y + 10);
 
   const bigY = y + 40;
   ctx.font = `900 26px ${FONT_SANS}`;
@@ -68,7 +69,8 @@ export function paintBellBoard(ctx, x, y, w, state, time) {
   ctx.fillText(`${nextRoom.toUpperCase()} ${next ? next.arrow : ''}`, x, barY + 24);
   ctx.font = `600 12px ${FONT_SANS}`;
   ctx.fillStyle = '#cdb994';
-  ctx.fillText(sliding ? 'is sliding into the shaft, with everyone inside' : 'slides into the shaft, with everyone inside', x, barY + 42);
+  const line = sliding ? 'is sliding into the shaft, with everyone inside' : 'slides into the shaft, with everyone inside';
+  ctx.fillText(ctx.measureText(line).width <= w ? line : sliding ? 'is sliding, everyone inside rides' : 'slides, everyone inside rides', x, barY + 42);
 
   // The house in miniature.
   const cell = Math.min(30, Math.floor((w * 0.46) / house.cols));
