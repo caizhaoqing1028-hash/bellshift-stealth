@@ -13,15 +13,26 @@ export function createCamera(zoom = 'close') {
 }
 
 const LEAN = 0.35;
+const MAX_LEAN = 6;
 
-/** Where the camera looks: at the thief, leaning a third of the way toward the treasure (then the exit). */
+/**
+ * Where the camera looks: at the thief, leaning a third of the way toward the treasure (then the
+ * exit), but never more than six tiles, so the thief stays well inside the view.
+ */
 export function cameraFocus(state) {
   const thief = state.player;
   let goal = null;
   if (!thief.hasTreasure && state.treasure) goal = pickupPosition(state, state.treasure);
   else if (state.gates) goal = gateCentre(state.house, state.gates[1]);
   if (!goal) return { x: thief.x, y: thief.y };
-  return { x: thief.x + (goal.x - thief.x) * LEAN, y: thief.y + (goal.y - thief.y) * LEAN };
+  let dx = (goal.x - thief.x) * LEAN;
+  let dy = (goal.y - thief.y) * LEAN;
+  const len = Math.hypot(dx, dy);
+  if (len > MAX_LEAN) {
+    dx *= MAX_LEAN / len;
+    dy *= MAX_LEAN / len;
+  }
+  return { x: thief.x + dx, y: thief.y + dy };
 }
 
 /** Ease the camera toward its focus; the first frame snaps to it. */
