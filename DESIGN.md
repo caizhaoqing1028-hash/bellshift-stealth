@@ -11,7 +11,7 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 
 ## Story frame
 - **World:** Bellwether Hall, the house of the puzzlewright Augusta Quillon. Four floors (wings), each a
-  sliding puzzle of named rooms (Parlour, Library, Orangery, Clock Room ...).
+  sliding puzzle of named rooms (Parlour, Riddle Library, Orangery, Clock Room ...).
 - **You:** Latch, a burglar who steals one named treasure per heist and leaves by a gate in the outer wall.
 - **The household:** footmen (lantern patrols), porters (still sentries that sweep their gaze), hounds
   (short sight, sharp ears, fast) and bell-wardens (ring the house bell when they raise the alarm: the
@@ -28,8 +28,13 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 - The camera follows you close, about three rooms across, so guards, cones and cover are big; Z shows
   the whole house to plan the bells, and the bell board's miniature always shows the whole puzzle. The
   treasure, then the exit, are pointed at from the map's edge when they are out of view.
-- Labels never sit on one another: room plates first, then your tag, then the guards', each moving
-  to the nearest free place. A guard you cannot see is named by his footsteps ("STEPS · WENDLE").
+- When low furniture saves you, the guard's line of sight is drawn from his eyes, dashed, and stops at
+  a mint shield in front of you with a spark: you can see what the pew or the table blocked.
+- Hiding flashes HIDDEN! on a mint slab, the twin of the red ALARM BELL! slab: the two big moments
+  read the same way, safe and lost.
+- Labels never sit on one another: the people hold their places first (a room plate steps aside for
+  a guard standing in its corner), then room plates, your tag, the guards'; each takes the nearest
+  free place. A guard you cannot see is named by his footsteps ("STEPS · WENDLE").
 - Panels never cover the house. In the whole-house view a wide house gets one panel on the right; a
   square house gets the bell board and the watch on its left and the key to the floor on its right.
 

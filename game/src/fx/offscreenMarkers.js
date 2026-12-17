@@ -5,6 +5,7 @@ import { gateCentre } from '../world/tileGrid.js';
 import { pickupPosition } from '../items/treasureAndSilver.js';
 import { NARRATION_BAND, onMap } from '../render/layout.js';
 import { FONT_SANS } from '../render/textStyle.js';
+import { claimLabel, labelFree } from '../render/labelBoard.js';
 
 // The band along the bottom of the map holds the narration line; pointers stay above it.
 
@@ -31,8 +32,26 @@ function marker(ctx, L, x, y, text, fg, bg) {
   ctx.font = `900 13px ${FONT_SANS}`;
   const w = ctx.measureText(label).width + 36;
   const h = 26;
-  const bx = Math.max(L.map.x + 6, Math.min(L.map.x + L.map.w - w - 6, p.x - w / 2));
-  const by = Math.max(L.map.y + 6, Math.min(L.map.y + L.map.h - NARRATION_BAND - h - 4, p.y - h / 2));
+  const minX = L.map.x + 6;
+  const maxX = L.map.x + L.map.w - w - 6;
+  const minY = L.map.y + 6;
+  const maxY = L.map.y + L.map.h - NARRATION_BAND - h - 4;
+  const x0 = Math.max(minX, Math.min(maxX, p.x - w / 2));
+  const y0 = Math.max(minY, Math.min(maxY, p.y - h / 2));
+  // Kept clear of the labels already on the map, sliding along its own edge to the nearest free place.
+  const sideEdge = Math.abs(p.x - (L.map.x + inset)) < 2 || Math.abs(p.x - (L.map.x + L.map.w - inset)) < 2;
+  let bx = x0;
+  let by = y0;
+  for (const k of [0, 1, -1, 2, -2, 3, -3]) {
+    const cx = sideEdge ? x0 : Math.max(minX, Math.min(maxX, x0 + k * (w * 0.5 + 8)));
+    const cy = sideEdge ? Math.max(minY, Math.min(maxY, y0 + k * (h + 6))) : y0;
+    if (labelFree({ x: cx, y: cy, w, h })) {
+      bx = cx;
+      by = cy;
+      break;
+    }
+  }
+  claimLabel({ x: bx, y: by, w, h });
   ctx.fillStyle = bg;
   ctx.strokeStyle = 'rgba(10,10,10,0.6)';
   ctx.lineWidth = 2;

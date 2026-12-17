@@ -88,7 +88,9 @@ export function paintSoundRings(ctx, L, state) {
       ctx.fillStyle = 'rgb(255,190,95)';
       ctx.fillText(text, sx, ty + 0.5);
     }
-    if (style.label && k < 0.8) {
+    // While the ALARM BELL! slab says it, the bell's own ring need not.
+    const splashSays = ring.kind === 'alarmBell' && state.lastAlarm && state.time - state.lastAlarm.t < 1.6;
+    if (style.label && k < 0.8 && !splashSays) {
       // A small noise is named over where it happened; a big one rides on its own ring, clear of the
       // guard who made it.
       const big = ring.r >= 5;
