@@ -22,7 +22,12 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 - Floors are calmed (pattern contrast halved) so guards, cones and lamplight stand out on them.
 - Everything that keeps you out of sight wears mint: a rim on low furniture you can sneak behind, a
   rim and an [E] badge on the wardrobes, clocks and curtains you can hide in.
-- Cones are gold while a guard walks his round, orange when he is wary, red at the alarm.
+- Cones are beams of light, bright at the guard's eyes and fading out toward the end of his sight:
+  gold while he walks his round, orange when he is wary, red at the alarm. Low furniture throws a dark
+  notch into a beam, the shadow a crouching thief hides in.
+- Every room has a lamp or at least a wall sconce. A pool is lit right out to the edge of "seen" and
+  ends there with a thin warm line, so where you would be seen and where the dark keeps you is drawn
+  on the floor, not just told in the key.
 - A room mid-slide leaves a dashed ghost of its slot, streaks behind it and chevrons ahead, labelled
   with who is riding; the next slide is an arrow with the seconds left.
 - The camera follows you close, about three rooms across, so guards, cones and cover are big; Z shows
