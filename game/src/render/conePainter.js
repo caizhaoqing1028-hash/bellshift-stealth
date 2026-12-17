@@ -1,10 +1,10 @@
-// Vision cones on screen, exactly the fan the guard's eyes cast: pale gold while he walks his round,
+// Vision cones on screen, exactly the fan the guard's eyes cast: gold while he walks his round,
 // orange when he is suspicious or searching, red when he has raised the alarm. Walls bite into them,
 // so the safe shadow behind a bookcase is plain to see; a dark rim keeps the edge sharp on any floor.
 
 const COLORS = {
-  calm: [255, 226, 120],
-  wary: [255, 138, 36],
+  calm: [255, 214, 64],
+  wary: [255, 132, 28],
   alarm: [255, 52, 44],
 };
 

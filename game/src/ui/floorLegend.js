@@ -6,7 +6,7 @@ import { FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 // Most important first: when the panel is short (a big watch on duty), the last rows are left out.
 const ENTRIES = [
   ['cone', "a guard's gaze: walls cut it"],
-  ['conewary', 'orange: suspicious · red: alarm'],
+  ['conewary', 'orange: wary, cools unseen · red: alarm'],
   ['low', 'low furniture: sneak behind it'],
   ['hide', 'wardrobe · clock · curtain: hide [E]'],
   ['tall', 'tall furniture: blocks sight'],

@@ -6,15 +6,18 @@ import { pickupPosition } from '../items/treasureAndSilver.js';
 import { onMap } from '../render/layout.js';
 import { FONT_SANS } from '../render/textStyle.js';
 
+// The band along the bottom of the map holds the narration line; pointers stay above it.
+const NARRATION_BAND = 46;
+
 function edgePoint(L, x, y, inset) {
   const cx = L.map.x + L.map.w / 2;
-  const cy = L.map.y + L.map.h / 2;
+  const cy = L.map.y + (L.map.h - NARRATION_BAND) / 2;
   const tx = L.ox + x * L.s;
   const ty = L.oy + y * L.s;
   const dx = tx - cx;
   const dy = ty - cy;
   const hw = L.map.w / 2 - inset;
-  const hh = L.map.h / 2 - inset;
+  const hh = (L.map.h - NARRATION_BAND) / 2 - inset;
   const k = Math.min(Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : Infinity);
   return { x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx) };
 }
@@ -29,7 +32,7 @@ function marker(ctx, L, x, y, text, fg, bg) {
   const w = ctx.measureText(label).width + 36;
   const h = 26;
   const bx = Math.max(L.map.x + 6, Math.min(L.map.x + L.map.w - w - 6, p.x - w / 2));
-  const by = Math.max(L.map.y + 6, Math.min(L.map.y + L.map.h - h - 6, p.y - h / 2));
+  const by = Math.max(L.map.y + 6, Math.min(L.map.y + L.map.h - NARRATION_BAND - h - 4, p.y - h / 2));
   ctx.fillStyle = bg;
   ctx.strokeStyle = 'rgba(10,10,10,0.6)';
   ctx.lineWidth = 2;

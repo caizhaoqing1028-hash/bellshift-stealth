@@ -78,15 +78,6 @@ export function paintBanners(ctx, L, state) {
   }
 }
 
-/** The heist's opening tip along the bottom of the house, fading after a few seconds. */
-export function paintOpeningTip(ctx, L, state, tip) {
-  const fade = Math.min(1, Math.max(0, (14 - state.time) / 2));
-  if (fade <= 0 || !tip) return;
-  ctx.globalAlpha = fade;
-  pill(ctx, `TIP · ${tip}`, L.map.x + L.map.w / 2, L.map.y + L.map.h - 16, `700 13px ${FONT_SANS}`, '#1a1008', 'rgba(255,227,160,0.95)', 12, 5);
-  ctx.globalAlpha = 1;
-}
-
 function paintEdgeFlash(ctx, L, rgb, strength) {
   if (strength <= 0) return;
   const cx = L.map.x + L.map.w / 2;

@@ -7,7 +7,7 @@ import { FONT_SANS, FONT_SERIF } from './textStyle.js';
 
 const GEARS = [[0.3, 0.32, 0.26, 1], [0.7, 0.62, 0.32, -1], [0.28, 0.8, 0.18, 1]];
 
-export function paintShaft(ctx, L, c, r, time) {
+export function paintShaft(ctx, L, c, r, time, labelled = true) {
   const s = L.s;
   const o = slotOrigin(c, r);
   const px = L.ox + o.x * s;
@@ -46,6 +46,7 @@ export function paintShaft(ctx, L, c, r, time) {
   ctx.strokeStyle = 'rgba(214,170,80,0.55)';
   ctx.lineWidth = Math.max(2, s * 0.14);
   ctx.strokeRect(px + s * 0.4, py + s * 0.4, size - s * 0.8, size - s * 0.8);
+  if (!labelled) return;
   ctx.fillStyle = 'rgba(230,190,110,0.85)';
   ctx.font = `600 ${Math.min(18, Math.max(10, Math.round(s * 0.62)))}px ${FONT_SERIF}`;
   ctx.textAlign = 'center';

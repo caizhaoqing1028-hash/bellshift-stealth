@@ -73,14 +73,15 @@ export function paintSoundRings(ctx, L, state) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const text = `STEPS · ${guard.name.toUpperCase()}`;
-      const tw = ctx.measureText(text).width + 6;
-      const th = Math.min(13, Math.max(10, Math.round(s * 0.42))) + 4;
+      const tw = ctx.measureText(text).width + 12;
+      const th = Math.min(13, Math.max(10, Math.round(s * 0.42))) + 6;
       const ty = freeLabelSpot(x - tw / 2, y - (ring.r + 0.35) * s - th / 2, tw, th).y + th / 2;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(20,10,0,0.9)';
-      ctx.strokeText(text, x, ty);
+      ctx.fillStyle = 'rgba(30,16,2,0.88)';
+      ctx.beginPath();
+      ctx.roundRect(x - tw / 2, ty - th / 2, tw, th, th / 2);
+      ctx.fill();
       ctx.fillStyle = 'rgb(255,190,95)';
-      ctx.fillText(text, x, ty);
+      ctx.fillText(text, x, ty + 0.5);
     }
     if (style.label && k < 0.8) {
       // A small noise is named over where it happened; a big one rides on its own ring, clear of the

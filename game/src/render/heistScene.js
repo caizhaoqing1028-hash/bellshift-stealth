@@ -15,8 +15,8 @@ import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers
 import { clearLabelBoard } from './labelBoard.js';
 import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
 import { paintHiddenFlash, paintInteractPrompts } from '../fx/interactPrompts.js';
-import { paintBanners, paintNearMissMoment, paintOpeningTip, paintRuleRibbon } from '../fx/nearMissBanner.js';
-import { tipFor } from '../levels/heistTips.js';
+import { paintBanners, paintNearMissMoment, paintRuleRibbon } from '../fx/nearMissBanner.js';
+import { paintNarration } from '../ui/narrationLine.js';
 import { paintTopBar } from '../ui/topBar.js';
 import { paintSidePanel } from '../ui/sidePanel.js';
 import { paintControlsBar } from '../ui/controlsBar.js';
@@ -51,10 +51,11 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   paintLastSeenMarkers(ctx, L, state);
+  // Room plates under the people, so a guard or the thief is never hidden by a name.
+  paintRoomNames(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
-  paintRoomNames(ctx, L, state);
   paintNearMissMoment(ctx, L, state);
   paintHiddenFlash(ctx, L, state);
   paintThiefTag(ctx, L, state);
@@ -63,7 +64,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintInteractPrompts(ctx, L, state);
   paintOffscreenMarkers(ctx, L, state);
   paintBanners(ctx, L, state);
-  paintOpeningTip(ctx, L, state, tipFor(state.level));
+  paintNarration(ctx, L, state);
   ctx.restore();
   paintTopBar(ctx, L, state, time);
   paintRuleRibbon(ctx, L);

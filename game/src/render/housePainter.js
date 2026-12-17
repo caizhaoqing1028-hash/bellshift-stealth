@@ -52,8 +52,9 @@ export function paintHouse(ctx, L, state, time) {
   paintOuterWall(ctx, L, house);
   paintGates(ctx, L, state);
   if (house.moving) {
-    paintShaft(ctx, L, house.moving.from.c, house.moving.from.r, time);
-    paintShaft(ctx, L, house.moving.to.c, house.moving.to.r, time);
+    // Mid-slide, the slide's own labels and chevrons say what the shaft is doing.
+    paintShaft(ctx, L, house.moving.from.c, house.moving.from.r, time, false);
+    paintShaft(ctx, L, house.moving.to.c, house.moving.to.r, time, false);
   } else {
     paintShaft(ctx, L, house.hole.c, house.hole.r, time);
   }
