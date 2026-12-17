@@ -30,8 +30,9 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
   on the floor, not just told in the key.
 - A room mid-slide leaves a dashed ghost of its slot, streaks behind it and chevrons ahead, labelled
   with who is riding; the next slide is an arrow with the seconds left.
-- The camera follows you close, about three rooms across, so guards, cones and cover are big; Z shows
-  the whole house to plan the bells, and the bell board's miniature always shows the whole puzzle. The
+- The camera follows you close, about three rooms across, so guards, cones and cover are big; Z (or
+  the mouse wheel) comes in to a close-up of about two rooms, or out to the whole house to plan the
+  bells, and the bell board's miniature always shows the whole puzzle. The
   treasure, then the exit, are pointed at from the map's edge when they are out of view.
 - When low furniture saves you, the guard's line of sight is drawn from his eyes, dashed, and stops at
   a mint shield in front of you with a spark: you can see what the pew or the table blocked.

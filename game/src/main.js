@@ -9,7 +9,7 @@ import { createHeist, stepHeist, IDLE_INTENT } from './heist/heistSession.js';
 import { LEVELS, LEVEL_BY_ID } from './levels/campaign.js';
 import { paintHeistScene } from './render/heistScene.js';
 import { computeLayout, toWorld } from './render/layout.js';
-import { createCamera, followThief, toggleZoom } from './render/camera.js';
+import { createCamera, followThief, stepZoom, toggleZoom } from './render/camera.js';
 import { createInput } from './core/input.js';
 import { loadProgress, recordResult } from './core/progressSave.js';
 import { startAudio } from './audio/synthSounds.js';
@@ -39,7 +39,7 @@ const app = {
   heist: null,
   level: null,
   view: { routes: false },
-  camera: createCamera(params.get('zoom') === 'house' ? 'house' : 'close'),
+  camera: createCamera(['house', 'closeup'].includes(params.get('zoom')) ? params.get('zoom') : 'close'),
   campaignSelect: 0,
   time: 0,
   resultsShown: null,
@@ -126,6 +126,8 @@ function runGame() {
     if (app.screen === 'play' || app.screen === 'paused' || app.screen === 'results') {
       const heist = app.heist;
       if (app.screen === 'play' && presses.includes('KeyZ')) toggleZoom(app.camera);
+      if (app.screen === 'play' && presses.includes('WheelUp')) stepZoom(app.camera, 1);
+      if (app.screen === 'play' && presses.includes('WheelDown')) stepZoom(app.camera, -1);
       followThief(app.camera, heist, app.screen === 'play' ? dt : 0);
       // The results show the whole house, so the route replay can be read end to end.
       const L = computeLayout(canvas.width, canvas.height, heist.house, app.screen === 'results' ? null : app.camera);

@@ -96,10 +96,11 @@ export async function stageShot(name, ctx, canvas) {
   } else {
     playForward(state, Number(params.get('t') ?? 6));
   }
-  // The camera of the game: close on the thief (as play shows it), or the whole house with &zoom=house.
+  // The camera of the game: close on the thief (as play shows it), nearer with &zoom=closeup, or the
+  // whole house with &zoom=house.
   window.__shotState = state;
   const focus = cameraFocus(state);
-  const camera = params.get('zoom') === 'house' || state.status === 'escaped' ? null : cameraAt(focus.x, focus.y);
+  const camera = params.get('zoom') === 'house' || state.status === 'escaped' ? null : cameraAt(focus.x, focus.y, params.get('zoom') === 'closeup' ? 'closeup' : 'close');
   const L = computeLayout(w, h, state.house, camera);
   const view = { routes: params.has('routes') };
   await paintTwice(() => {

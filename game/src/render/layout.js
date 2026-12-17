@@ -6,7 +6,7 @@
 //   HOUSE view: the whole house fits the map. A wide house has one panel on the right; a square house
 //   would leave bare floor on both sides, so its bell board and watch move to a panel on its left.
 
-import { CLOSE_TILES_ACROSS } from './camera.js';
+import { CLOSE_TILES_ACROSS, CLOSEUP_TILES_ACROSS, followsThief } from './camera.js';
 
 export const TOP_BAR = 60;
 export const RULE_STRIP = 30;
@@ -18,7 +18,8 @@ function clamp(v, lo, hi) {
 }
 
 export function computeLayout(cw, ch, house, camera = null) {
-  const close = !!camera && camera.zoom === 'close' && camera.x !== null;
+  const close = followsThief(camera);
+  const closeup = close && camera.zoom === 'closeup';
   const square = !close && house.width / house.height < 1.2;
   const side = Math.round(Math.min(310, Math.max(262, cw * (square ? 0.215 : 0.225))));
   const left = square ? Math.round(Math.min(300, Math.max(240, cw * 0.21))) : 0;
@@ -31,7 +32,7 @@ export function computeLayout(cw, ch, house, camera = null) {
   let ox = map.x + Math.floor((map.w - s * house.width) / 2);
   let oy = map.y + Math.floor((map.h - s * house.height) / 2);
   if (close) {
-    s = Math.max(fit, Math.floor(map.w / CLOSE_TILES_ACROSS));
+    s = Math.max(fit, Math.floor(map.w / (closeup ? CLOSEUP_TILES_ACROSS : CLOSE_TILES_ACROSS)));
     const wide = house.width * s;
     const tall = house.height * s;
     if (wide <= map.w * 1.1 && tall <= map.h * 1.1) {
@@ -55,6 +56,7 @@ export function computeLayout(cw, ch, house, camera = null) {
     ox,
     oy,
     close,
+    closeup,
     panel: { x: cw - side, y: top, w: side, h: ch - top - BOTTOM_BAR },
     leftPanel: left ? { x: 0, y: top, w: left, h: ch - top - BOTTOM_BAR } : null,
   };

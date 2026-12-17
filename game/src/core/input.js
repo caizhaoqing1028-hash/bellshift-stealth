@@ -41,6 +41,11 @@ export function createInput(canvas) {
     mouse.clicks.push({ x: p.x, y: p.y, button: event.button });
   });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  // The wheel zooms the camera: read as a press, WheelUp (nearer) or WheelDown (farther).
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    if (event.deltaY) pressed.push(event.deltaY < 0 ? 'WheelUp' : 'WheelDown');
+  }, { passive: false });
 
   return {
     held,
