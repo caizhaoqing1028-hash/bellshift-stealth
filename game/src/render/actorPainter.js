@@ -94,12 +94,17 @@ export function paintGuard(ctx, L, guard, time) {
   const s = L.s;
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
-  const big = s * 1.5;
-  // A pale halo so every guard stands out against any floor.
-  ctx.strokeStyle = 'rgba(255,250,235,0.85)';
+  const big = s * 1.8;
+  // A dark ring and a pale halo, so every guard stands out against any floor, lit or dark.
+  ctx.strokeStyle = 'rgba(10,6,4,0.75)';
+  ctx.lineWidth = Math.max(4, s * 0.24);
+  ctx.beginPath();
+  ctx.arc(x, y, s * 0.7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,250,235,0.9)';
   ctx.lineWidth = Math.max(2, s * 0.12);
   ctx.beginPath();
-  ctx.arc(x, y, s * 0.58, 0, Math.PI * 2);
+  ctx.arc(x, y, s * 0.7, 0, Math.PI * 2);
   ctx.stroke();
   if (guard.kind === 'hound') paintHound(ctx, x, y, big, guard.facing, guard);
   else paintPerson(ctx, x, y, big, guard.facing, guard.type.coat, guard.type.trim, guard.kind === 'porter' ? '#3a2552' : guard.kind === 'warden' ? '#0d4d45' : '#2a1414');
@@ -115,12 +120,12 @@ export function paintGuard(ctx, L, guard, time) {
     ctx.strokeStyle = 'rgba(0,0,0,0.55)';
     ctx.lineWidth = Math.max(3, s * 0.16);
     ctx.beginPath();
-    ctx.arc(x, y, s * 0.78, 0, Math.PI * 2);
+    ctx.arc(x, y, s * 0.92, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = suspicionColor(guard.suspicion);
     ctx.lineWidth = Math.max(2.5, s * 0.13);
     ctx.beginPath();
-    ctx.arc(x, y, s * 0.78, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * guard.suspicion) / 100);
+    ctx.arc(x, y, s * 0.92, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * guard.suspicion) / 100);
     ctx.stroke();
   }
 }

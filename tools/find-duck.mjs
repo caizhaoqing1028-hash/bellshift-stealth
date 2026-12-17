@@ -8,7 +8,7 @@
 
 import { LEVELS } from '../game/src/levels/campaign.js';
 import { createHeist } from '../game/src/heist/heistSession.js';
-import { T_FLOOR } from '../game/src/world/furnitureCover.js';
+import { T_FLOOR, T_LOW } from '../game/src/world/furnitureCover.js';
 import { planSlide, spaceFor } from '../game/src/world/slidingHouse.js';
 import { nextBellLetter } from '../game/src/world/bellSchedule.js';
 import { clearSightLine, lowCoverBefore } from '../game/src/world/lineOfSight.js';
@@ -25,6 +25,7 @@ const STANDS = [0.6, 1.0, 1.4];
 const SLIDE = Number(process.env.SLIDE ?? 0.45);
 const SMALL_BONUS = Number(process.env.SMALL_BONUS ?? 2);
 const COMPANY = Number(process.env.COMPANY ?? 0);
+const SHIELD = Number(process.env.SHIELD ?? 0);
 const levels = LEVELS.filter((l) => sizes.has(`${l.cols}x${l.rows}`));
 
 /** Floor tiles in a guard's gaze right now with low furniture just in front of them. */
@@ -51,6 +52,35 @@ function duckTiles(state) {
   return out;
 }
 
+/** Tiles in the piece of low furniture that hides the thief from this guard (0 when none does). */
+function shieldSize(state, guard) {
+  const thief = state.player;
+  const space = spaceFor(state, guard.riding);
+  const d = Math.hypot(thief.x - guard.x, thief.y - guard.y);
+  const steps = Math.max(1, Math.ceil(d / 0.2));
+  let start = null;
+  for (let i = 1; i < steps && !start; i += 1) {
+    const t = i / steps;
+    if (d * (1 - t) > LOW_COVER_REACH) continue;
+    const lx = Math.floor(guard.x + (thief.x - guard.x) * t - space.ox);
+    const ly = Math.floor(guard.y + (thief.y - guard.y) * t - space.oy);
+    if (space.kindAt(lx, ly) === T_LOW) start = [lx, ly];
+  }
+  if (!start) return 0;
+  const seen = new Set([start.join(',')]);
+  const stack = [start];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const key = `${x + dx},${y + dy}`;
+      if (seen.has(key) || space.kindAt(x + dx, y + dy) !== T_LOW) continue;
+      seen.add(key);
+      stack.push([x + dx, y + dy]);
+    }
+  }
+  return seen.size;
+}
+
 const found = [];
 for (const level of levels) {
   const small = level.cols * level.rows <= 6;
@@ -68,6 +98,8 @@ for (const level of levels) {
           const w = state.guards[near.guard];
           const look = w.look ?? {};
           const onHim = look.inCone && look.why === 'cover' ? 3 : 0;
+          // How big the furniture between them is: a sofa or a table reads as cover, a lone pot does not.
+          const shield = shieldSize(state, w);
           const wary = w.suspicion >= 45 ? 1 : 0;
           const riding = state.player.riding ? 2 : 0;
           const apart = Math.hypot(w.x - state.player.x, w.y - state.player.y);
@@ -77,8 +109,8 @@ for (const level of levels) {
           const company = state.guards.filter((g) => inView(g.x, g.y)).length;
           const slideRoom = state.house.moving ? state.house.rooms[state.house.moving.room] : null;
           const slideInView = slideRoom && inView(slideRoom.x + 5, slideRoom.y + 5) ? 1 : 0;
-          const score = onHim + wary + riding + (small ? SMALL_BONUS : 0) + (apart >= 2.5 && apart <= 6 ? 1 : 0) + Math.min(3, company - 1) * COMPANY + slideInView - Math.abs(near.pct - 70) / 20;
-          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, company, score });
+          const score = onHim + wary + riding + (small ? SMALL_BONUS : 0) + (apart >= 3 && apart <= 6 ? 1 : 0) + Math.min(3, company - 1) * COMPANY + slideInView + Math.min(3, shield - 1) * SHIELD - Math.abs(near.pct - 70) / 20;
+          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, company, shield, score });
         }
       }
     }
@@ -91,7 +123,7 @@ for (const f of found) {
   const n = perLevel.get(f.id) ?? 0;
   if (n >= 3) continue;
   perLevel.set(f.id, n + 1);
-  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · guards in view ${f.company} · score ${f.score.toFixed(1)}`);
+  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · guards in view ${f.company} · cover ${f.shield} tiles · score ${f.score.toFixed(1)}`);
   if ([...perLevel.values()].reduce((a, b) => a + b, 0) >= top) break;
 }
 console.log(`${found.length} candidates`);
