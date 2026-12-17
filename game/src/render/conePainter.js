@@ -1,7 +1,7 @@
 // Vision cones on screen, exactly the fan the guard's eyes cast: gold while he walks his round,
 // orange when he is suspicious or searching, red when he has raised the alarm. Walls bite into them,
 // so the safe shadow behind a bookcase is plain to see, and the pockets behind low furniture where a
-// crouching thief stays hidden are cut out of them too; a dark rim keeps the edge sharp.
+// crouching thief stays hidden are cut out of them and shaded dark; a thin bright rim keeps the edge.
 
 import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
@@ -106,22 +106,26 @@ export function paintCone(ctx, L, guard, state = null) {
   const bw = Math.ceil(Math.max(...xs)) - bx + 4;
   const bh = Math.ceil(Math.max(...ys)) - by + 4;
   const pockets = state && typeof document !== 'undefined' ? coverPockets(L, guard, state) : null;
+  // A beam of light, not a painted shape: bright at his eyes and fading with distance, laid on with
+  // 'screen' so it lightens the floor it falls on.
   const fillOn = (c, dx, dy) => {
     c.save();
     c.translate(dx, dy);
     const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-    grad.addColorStop(0, `rgba(${r},${g},${b},${0.8 * hot})`);
-    grad.addColorStop(0.7, `rgba(${r},${g},${b},${0.55 * hot})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},${0.42 * hot})`);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${0.85 * hot})`);
+    grad.addColorStop(0.5, `rgba(${r},${g},${b},${0.52 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.22 * hot})`);
     c.fillStyle = grad;
     c.fill(path);
     if (pockets) {
       c.globalCompositeOperation = 'destination-out';
-      c.fillStyle = 'rgba(0,0,0,0.82)';
+      c.fillStyle = 'rgba(0,0,0,0.92)';
       c.fill(pockets);
     }
     c.restore();
   };
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
   if (pockets && bw > 0 && bh > 0) {
     const sc = scratchCanvas(bw, bh);
     const sctx = sc.getContext('2d');
@@ -131,12 +135,21 @@ export function paintCone(ctx, L, guard, state = null) {
   } else {
     fillOn(ctx, 0, 0);
   }
-  // A dark outer rim and a pale inner one: the edge of a gaze reads on any floor, lit or dark.
-  ctx.strokeStyle = 'rgba(20,8,0,0.7)';
-  ctx.lineWidth = Math.max(4, s * 0.26);
+  ctx.restore();
+  // The shadow a piece of low furniture throws in his gaze: a dark notch, whatever the floor under it.
+  if (pockets) {
+    ctx.save();
+    ctx.clip(path);
+    ctx.fillStyle = 'rgba(6,8,22,0.5)';
+    ctx.fill(pockets);
+    ctx.restore();
+  }
+  // A thin bright edge over a faint dark one: the edge of the gaze reads on any floor, lit or dark.
+  ctx.strokeStyle = 'rgba(0,0,0,0.38)';
+  ctx.lineWidth = Math.max(3, s * 0.13);
   ctx.stroke(path);
-  const pale = (c) => Math.round(c + (255 - c) * 0.55);
-  ctx.strokeStyle = `rgb(${pale(r)},${pale(g)},${pale(b)})`;
-  ctx.lineWidth = Math.max(2, s * 0.11);
+  const pale = (c) => Math.round(c + (255 - c) * 0.2);
+  ctx.strokeStyle = `rgba(${pale(r)},${pale(g)},${pale(b)},0.95)`;
+  ctx.lineWidth = Math.max(2, s * 0.08);
   ctx.stroke(path);
 }

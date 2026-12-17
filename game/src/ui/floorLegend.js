@@ -19,14 +19,19 @@ function icon(ctx, kind, x, y) {
   ctx.save();
   if (kind === 'cone' || kind === 'conewary') {
     const fans = kind === 'cone' ? ['255,226,120'] : ['255,138,36', '255,52,44'];
+    // Drawn as on the map: a beam bright at the eyes and fading out, with a thin rim.
     fans.forEach((rgb, i) => {
       const ox = fans.length === 1 ? 0 : i === 0 ? -4 : 4;
-      ctx.fillStyle = `rgba(${rgb},0.8)`;
+      const fade = ctx.createLinearGradient(x - 7 + ox, y, x + 9 + ox, y);
+      fade.addColorStop(0, `rgba(${rgb},0.9)`);
+      fade.addColorStop(1, `rgba(${rgb},0.2)`);
+      ctx.fillStyle = fade;
       ctx.strokeStyle = `rgb(${rgb})`;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(x - 7 + ox, y);
-      ctx.lineTo(x + 8 + ox, y - 7);
-      ctx.lineTo(x + 8 + ox, y + 7);
+      ctx.lineTo(x + 9 + ox, y - 8);
+      ctx.lineTo(x + 9 + ox, y + 8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
