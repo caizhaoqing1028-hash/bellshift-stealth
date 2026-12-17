@@ -3,19 +3,16 @@
 
 import { FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 
-// Most important first: when the panel is short (a big watch on duty), the last rows are left out.
+
 const ENTRIES = [
-  ['cone', "a guard's gaze: walls cut it"],
-  ['conewary', 'orange: wary, cools unseen · red: alarm'],
-  ['low', 'low furniture: sneak behind it'],
-  ['hide', 'wardrobe · clock · curtain: hide [E]'],
-  ['tall', 'tall furniture: blocks sight'],
-  ['lamp', 'lamplight: you are seen from afar'],
-  ['dark', 'dark floor: seen only up close'],
-  ['guardring', "a guard's step, heard through walls"],
-  ['heard', 'CLINK? he goes to what he heard'],
-  ['ring', 'your step: rug hushes, marble rings'],
-  ['shut', 'barred door: no room beyond it'],
+  ['cone', "a guard's gaze: walls and cover cut it"],
+  ['conewary', 'orange: wary · red: alarm'],
+  ['low', 'mint: cover, crouch behind it'],
+  ['hide', '[E] badge: hide inside'],
+  ['lamp', 'lamplight: you are seen'],
+  ['dark', 'dark floor: you are safe'],
+  ['guardring', "a guard's steps, through walls"],
+  ['heard', 'CLINK? he goes to the noise'],
 ];
 
 function icon(ctx, kind, x, y) {
@@ -127,12 +124,12 @@ export function paintFloorLegend(ctx, x, y, w, rowH = 19, rows = ENTRIES.length,
     ctx.save();
     if (roomy) {
       ctx.translate(x + 9, row);
-      ctx.scale(1.15, 1.15);
+      ctx.scale(1.25, 1.25);
       icon(ctx, kind, 0, 0);
     } else icon(ctx, kind, x + 9, row);
     ctx.restore();
     ctx.fillStyle = '#efe2c6';
-    ctx.font = `600 ${roomy ? 13 : 12}px ${FONT_SANS}`;
+    ctx.font = `600 ${roomy ? 15 : 14}px ${FONT_SANS}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x + (roomy ? 26 : 24), row);

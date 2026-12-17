@@ -20,7 +20,7 @@ function clamp(v, lo, hi) {
 export function computeLayout(cw, ch, house, camera = null) {
   const close = !!camera && camera.zoom === 'close' && camera.x !== null;
   const square = !close && house.width / house.height < 1.2;
-  const side = Math.round(Math.min(330, Math.max(270, cw * (square ? 0.225 : 0.245))));
+  const side = Math.round(Math.min(310, Math.max(262, cw * (square ? 0.215 : 0.225))));
   const left = square ? Math.round(Math.min(300, Math.max(240, cw * 0.21))) : 0;
   // The rule of the game has its own strip under the top bar, so nothing covers the house.
   const top = TOP_BAR + RULE_STRIP;

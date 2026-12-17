@@ -12,7 +12,8 @@ const ROUND_PROPS = new Set(['planter', 'barrel', 'crate', 'lamp', 'pillar']);
 const FLAT_PROPS = new Set(['rug', 'tiles', 'rope']);
 // Everything that keeps you out of sight wears one colour, mint: a rim round low furniture you can
 // sneak behind, and a rim with an [E] badge on the wardrobes, clocks and curtains you can hide in.
-const LOW_COVER = new Set(['table', 'sofa', 'crate', 'planter', 'piano', 'desk', 'bed', 'fountain', 'barrel', 'lamp']);
+// (A floor lamp also stops feet and a gaze at knee height, but it is drawn as the light it gives.)
+const LOW_COVER = new Set(['table', 'sofa', 'crate', 'planter', 'piano', 'desk', 'bed', 'fountain', 'barrel']);
 const HIDE_SPOTS = new Set(['wardrobe', 'clock', 'curtain']);
 export const COVER_MINT = '#78f5c4';
 
@@ -118,10 +119,16 @@ function paintCoverMarks(ctx, g, s) {
   if (!hide && !LOW_COVER.has(g.prop)) return;
   const inset = s * 0.04;
   ctx.save();
-  ctx.strokeStyle = 'rgba(120,245,196,1)';
-  ctx.lineWidth = Math.max(2.5, s * (hide ? 0.17 : 0.15));
   ctx.beginPath();
   ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
+  // A pale wash, a dark edge and a bright mint rim: cover reads as the lightest thing in a dark room.
+  ctx.fillStyle = hide ? 'rgba(160,255,220,0.14)' : 'rgba(160,255,220,0.2)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,22,15,0.75)';
+  ctx.lineWidth = Math.max(4, s * (hide ? 0.28 : 0.26));
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(130,250,205,1)';
+  ctx.lineWidth = Math.max(2.5, s * (hide ? 0.17 : 0.15));
   ctx.stroke();
   if (!hide) {
     // Low cover is hatched in mint as well, so it reads as cover even in the dark.
@@ -177,6 +184,20 @@ function paintRopes(ctx, bp, s) {
   }
 }
 
+/**
+ * The cover marks of a room at tile size s (cached): drawn over the room after its night and lamplight,
+ * so the furniture you can hide behind or in stays bright however dark the room is.
+ */
+export function coverOverlay(room, s) {
+  const key = `${room.bp.id}:${s}:cover`;
+  if (cache.has(key)) return cache.get(key);
+  const canvas = canvasOf(ROOM * s, ROOM * s);
+  const ctx = canvas.getContext('2d');
+  for (const g of groups(room.bp)) paintCoverMarks(ctx, g, s);
+  cache.set(key, canvas);
+  return canvas;
+}
+
 /** The room's painted block at tile size s (cached). */
 export function roomPicture(room, s) {
   const key = `${room.bp.id}:${s}`;
@@ -192,7 +213,6 @@ export function roomPicture(room, s) {
   const rng = createRng(bp.id.length * 131 + s);
   const pieces = groups(bp);
   for (const g of pieces) paintFurniture(ctx, g.prop, g.x * s, g.y * s, g.w * s, g.h * s, s, rng);
-  for (const g of pieces) paintCoverMarks(ctx, g, s);
   paintRopes(ctx, bp, s);
   // Brass corner caps: every room is a tile of the puzzle.
   ctx.fillStyle = '#e0b85a';

@@ -49,7 +49,7 @@ export function paintHiddenFlash(ctx, L, state) {
   const y = L.oy + thief.y * s;
   const age = state.time - state.lastHide.t;
   ctx.globalAlpha = Math.min(1, (HIDDEN_SECONDS - age) / 0.4);
-  const big = Math.min(34, Math.max(18, Math.round(s * 1.15)));
+  const big = Math.min(52, Math.max(22, Math.round(s * 1.7)));
   const small = Math.min(16, Math.max(11, Math.round(s * 0.55)));
   const tag = pill(ctx, `YOU · IN THE ${thief.hiding.prop.toUpperCase()} · [E] STEP OUT`, x, y - s * 1.2, `900 ${small}px ${FONT_SANS}`, '#ffffff', 'rgba(20,90,70,0.95)', 7, 3, { inside: L.map, avoid: true });
   ctx.font = `900 ${big}px ${FONT_SERIF}`;

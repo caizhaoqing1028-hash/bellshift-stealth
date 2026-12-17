@@ -47,10 +47,10 @@ function stackWatch(ctx, x, y, w, state) {
 /** The legend in the room left above `bottom`, as many rows as fit, roomier when there is space. */
 function stackLegend(ctx, x, y, w, bottom, roomy = false) {
   const left = bottom - y;
-  const rowMin = roomy ? 17 : 15;
+  const rowMin = roomy ? 21 : 19;
   const rows = Math.min(LEGEND_ROWS, Math.floor((left - 34) / rowMin));
   if (rows < 4) return y;
-  const rowH = Math.max(rowMin, Math.min(roomy ? 24 : 19, Math.floor((left - 34) / rows)));
+  const rowH = Math.max(rowMin, Math.min(roomy ? 26 : 22, Math.floor((left - 34) / rows)));
   const h = 30 + rowH * rows;
   card(ctx, x - 8, y, w + 16, h);
   paintFloorLegend(ctx, x, y + 6, w, rowH, rows, roomy);

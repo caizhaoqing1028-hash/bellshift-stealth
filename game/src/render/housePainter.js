@@ -3,7 +3,7 @@
 // room drawn last, lifted on its shadow with a gold edge.
 
 import { ROOM } from '../world/furnitureCover.js';
-import { roomPicture } from './roomPainter.js';
+import { coverOverlay, roomPicture } from './roomPainter.js';
 import { roomLight } from './lightPainter.js';
 import { paintGarden, paintGateLabels, paintGates, paintOuterWall } from './gardenAndGates.js';
 import { paintShaft } from './clockworkShaft.js';
@@ -28,6 +28,7 @@ function paintRoomBlock(ctx, L, state, room, lifted) {
   ctx.globalCompositeOperation = 'lighter';
   ctx.drawImage(light.glow, px, py);
   ctx.restore();
+  ctx.drawImage(coverOverlay(room, s), px, py);
   paintBarredDoors(ctx, L, state, room, px, py);
   if (lifted) {
     ctx.strokeStyle = 'rgba(255,214,120,0.95)';
