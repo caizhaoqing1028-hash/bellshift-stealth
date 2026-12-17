@@ -14,6 +14,7 @@ import { paintSoundRings } from '../fx/soundRings.js';
 import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
 import { clearLabelBoard } from './labelBoard.js';
 import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
+import { paintCoverShield } from '../fx/coverShield.js';
 import { paintHiddenFlash, paintInteractPrompts } from '../fx/interactPrompts.js';
 import { paintBanners, paintNearMissMoment, paintRuleRibbon } from '../fx/nearMissBanner.js';
 import { paintNarration } from '../ui/narrationLine.js';
@@ -28,7 +29,7 @@ export function paintHouseAlive(ctx, L, state, time) {
   paintSlideUnderway(ctx, L, state, time);
   paintPatrolRoutes(ctx, L, state, false);
   for (const guard of state.guards) paintGuardLight(ctx, L, guard, time);
-  for (const guard of state.guards) paintCone(ctx, L, guard);
+  for (const guard of state.guards) paintCone(ctx, L, guard, state);
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
@@ -48,7 +49,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   if (state.status === 'escaped') paintRouteReplay(ctx, L, state);
   paintPickups(ctx, L, state, time);
   for (const guard of state.guards) paintGuardLight(ctx, L, guard, time);
-  for (const guard of state.guards) paintCone(ctx, L, guard);
+  for (const guard of state.guards) paintCone(ctx, L, guard, state);
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   paintLastSeenMarkers(ctx, L, state);
@@ -57,6 +58,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintGateLabels(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
+  paintCoverShield(ctx, L, state);
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintNearMissMoment(ctx, L, state);
   paintHiddenFlash(ctx, L, state);

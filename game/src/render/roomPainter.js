@@ -118,8 +118,8 @@ function paintCoverMarks(ctx, g, s) {
   if (!hide && !LOW_COVER.has(g.prop)) return;
   const inset = s * 0.04;
   ctx.save();
-  ctx.strokeStyle = hide ? 'rgba(120,245,196,0.95)' : 'rgba(120,245,196,0.7)';
-  ctx.lineWidth = Math.max(1.5, s * (hide ? 0.11 : 0.08));
+  ctx.strokeStyle = hide ? 'rgba(120,245,196,1)' : 'rgba(120,245,196,0.88)';
+  ctx.lineWidth = Math.max(2, s * (hide ? 0.15 : 0.12));
   ctx.beginPath();
   ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
   ctx.stroke();

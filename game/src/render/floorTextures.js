@@ -217,9 +217,10 @@ const PAINTERS = {
 };
 
 // Floors stay quiet so the people on them are loud: each pattern is pulled toward its own average
-// colour (half the contrast of a chequer) and dimmed, under the guards, cones and lamplight.
+// colour (half the contrast of a chequer) and dimmed to a cool night tone, under the warm guards,
+// cones and lamplight.
 const CALM = 0.42;
-const DIM = 'rgb(160,156,172)';
+const DIM = 'rgb(138,146,176)';
 
 function calmFloor(ctx, size) {
   const data = ctx.getImageData(0, 0, size, size).data;

@@ -46,7 +46,7 @@ function enter(state, guard, next) {
 export const NEAR_MISS_WORDS = {
   slid: { line: 'The bell slid your room out of his sight', callout: (n) => `THE ROOM SLID YOU OUT OF ${n}'S SIGHT` },
   doors: { line: 'The doors shut between you', callout: (n) => `THE DOORS SHUT ON ${n}` },
-  cover: { line: 'You ducked behind cover', callout: (n) => `DUCKED BEHIND COVER FROM ${n}` },
+  cover: { line: 'You ducked behind cover', callout: () => 'HIDDEN BEHIND COVER' },
   dark: { line: 'You slipped into the dark', callout: (n) => `SLIPPED INTO THE DARK FROM ${n}` },
   hid: { line: 'You hid just in time', callout: (n) => `HID FROM ${n} JUST IN TIME` },
   sight: { line: 'You broke his line of sight', callout: (n) => `OUT OF ${n}'S SIGHT` },

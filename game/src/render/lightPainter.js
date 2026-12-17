@@ -74,8 +74,8 @@ export function roomLight(room, s) {
 export function paintLantern(ctx, x, y, s, flicker) {
   const r = 2.4 * s;
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(255,210,130,${0.34 + flicker * 0.05})`);
-  g.addColorStop(0.5, 'rgba(255,190,110,0.12)');
+  g.addColorStop(0, `rgba(255,210,130,${0.2 + flicker * 0.04})`);
+  g.addColorStop(0.5, 'rgba(255,190,110,0.07)');
   g.addColorStop(1, 'rgba(255,180,100,0)');
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';

@@ -125,8 +125,8 @@ export function paintSlideUnderway(ctx, L, state, time) {
   const cx = aheadX + aheadW / 2;
   const cy = aheadY + aheadH / 2;
   const arm = s * 1.8;
-  ctx.strokeStyle = 'rgba(255,214,100,0.95)';
-  ctx.lineWidth = Math.max(3, s * 0.32);
+  ctx.strokeStyle = 'rgba(255,214,100,0.55)';
+  ctx.lineWidth = Math.max(3, s * 0.24);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (let i = 0; i < count; i += 1) {
