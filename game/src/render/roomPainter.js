@@ -199,6 +199,8 @@ export function coverOverlay(room, s) {
 }
 
 /** The room's painted block at tile size s (cached). */
+const ROOM_TINT = 0.55;
+
 export function roomPicture(room, s) {
   const key = `${room.bp.id}:${s}`;
   if (cache.has(key)) return cache.get(key);
@@ -207,6 +209,14 @@ export function roomPicture(room, s) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = floorPattern(ctx, bp.floor, s);
   ctx.fillRect(0, 0, ROOM * s, ROOM * s);
+  // Each room's floor takes its own colour (the hue of its accent, the floor's own light and dark), so
+  // the rooms of the puzzle tell apart at a glance even at night.
+  ctx.save();
+  ctx.globalCompositeOperation = 'color';
+  ctx.globalAlpha = ROOM_TINT;
+  ctx.fillStyle = bp.accent;
+  ctx.fillRect(0, 0, ROOM * s, ROOM * s);
+  ctx.restore();
   paintRugs(ctx, bp, s);
   paintDoors(ctx, bp, s);
   paintWalls(ctx, bp, s);

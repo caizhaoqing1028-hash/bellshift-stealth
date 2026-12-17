@@ -11,7 +11,7 @@ import { tipFor } from '../levels/heistTips.js';
 import { ALERT_LADDER_HEIGHT, paintAlertLadder } from './alertLadder.js';
 
 function card(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(255,240,210,0.05)';
+  ctx.fillStyle = 'rgba(200,215,255,0.05)';
   ctx.strokeStyle = 'rgba(201,162,76,0.45)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -22,8 +22,8 @@ function card(ctx, x, y, w, h) {
 
 function backdrop(ctx, p, edgeX) {
   const g = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
-  g.addColorStop(0, '#1c140f');
-  g.addColorStop(1, '#241a12');
+  g.addColorStop(0, '#141b2b');
+  g.addColorStop(1, '#19223a');
   ctx.fillStyle = g;
   ctx.fillRect(p.x, p.y, p.w, p.h);
   ctx.fillStyle = '#c9a24c';

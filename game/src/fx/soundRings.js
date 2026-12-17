@@ -81,7 +81,7 @@ export function paintSoundRings(ctx, L, state) {
       const spot = freeLabelSpot(lx, ly, tw, th);
       const ty = spot.y + th / 2;
       const sx = spot.x + tw / 2;
-      ctx.fillStyle = 'rgba(30,16,2,0.88)';
+      ctx.fillStyle = 'rgba(14,18,34,0.88)';
       ctx.beginPath();
       ctx.roundRect(sx - tw / 2, ty - th / 2, tw, th, th / 2);
       ctx.fill();

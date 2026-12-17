@@ -67,7 +67,7 @@ export function paintNarration(ctx, L, state) {
   const h = size + 14;
   const x = L.map.x + (L.map.w - w) / 2;
   const y = L.map.y + L.map.h - h - 10;
-  ctx.fillStyle = 'rgba(16,11,6,0.92)';
+  ctx.fillStyle = 'rgba(12,16,30,0.92)';
   ctx.strokeStyle = 'rgba(232,196,106,0.85)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();

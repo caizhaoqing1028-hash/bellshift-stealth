@@ -92,7 +92,7 @@ const ICONS = {
 };
 
 function toolCard(ctx, x, cy, w, tool, ready) {
-  ctx.fillStyle = ready ? 'rgba(46,92,74,0.95)' : '#241a12';
+  ctx.fillStyle = ready ? 'rgba(46,92,74,0.95)' : '#1b2439';
   ctx.beginPath();
   ctx.roundRect(x, cy - 19, w, 38, 7);
   ctx.fill();
@@ -111,7 +111,7 @@ function toolCard(ctx, x, cy, w, tool, ready) {
 
 export function paintControlsBar(ctx, L, state) {
   const y = L.ch - BOTTOM_BAR;
-  ctx.fillStyle = '#17100b';
+  ctx.fillStyle = '#111726';
   ctx.fillRect(0, y, L.cw, BOTTOM_BAR);
   ctx.fillStyle = '#c9a24c';
   ctx.fillRect(0, y, L.cw, 2);

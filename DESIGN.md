@@ -19,7 +19,12 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 - Every guard has a name; every room has a name plate; every treasure has a name.
 
 ## Readable at a glance
-- Floors are calmed (pattern contrast halved) so guards, cones and lamplight stand out on them.
+- Floors are calmed (pattern contrast halved) so guards, cones and lamplight stand out on them, and
+  each room's floor takes the hue of its own colour (the Music Room plum, the Scullery brick, the Map
+  Room slate), so the tiles of the puzzle tell apart at a glance; the night over them is a light veil,
+  not a black-out.
+- The frame around the house (bars, panels, cards) is dark ink with brass trim, so the warm lamplight
+  and the mint cover on the map are the brightest things on screen.
 - Everything that keeps you out of sight wears mint: a rim on low furniture you can sneak behind, a
   rim and an [E] badge on the wardrobes, clocks and curtains you can hide in.
 - Cones are beams of light, bright at the guard's eyes and fading out toward the end of his sight:

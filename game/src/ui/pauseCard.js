@@ -19,7 +19,7 @@ export function paintPauseCard(ctx, L) {
   const y = L.map.y + (L.map.h - h) / 2;
   ctx.fillStyle = 'rgba(8,6,10,0.6)';
   ctx.fillRect(L.map.x, L.map.y, L.map.w, L.map.h);
-  ctx.fillStyle = '#1e1610';
+  ctx.fillStyle = '#171e30';
   ctx.strokeStyle = '#d8b35c';
   ctx.lineWidth = 3;
   ctx.beginPath();

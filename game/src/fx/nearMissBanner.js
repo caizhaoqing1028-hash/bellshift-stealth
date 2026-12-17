@@ -23,8 +23,8 @@ const KIND = {
 export function paintRuleRibbon(ctx, L) {
   const y = TOP_BAR;
   const g = ctx.createLinearGradient(0, y, 0, y + RULE_STRIP);
-  g.addColorStop(0, '#2a1d10');
-  g.addColorStop(1, '#1d140c');
+  g.addColorStop(0, '#222c45');
+  g.addColorStop(1, '#161e31');
   ctx.fillStyle = g;
   ctx.fillRect(0, y, L.cw, RULE_STRIP);
   ctx.fillStyle = 'rgba(201,162,76,0.55)';

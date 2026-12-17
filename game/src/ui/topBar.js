@@ -13,8 +13,8 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 export function paintTopBar(ctx, L, state, time) {
   const w = L.cw;
   const g = ctx.createLinearGradient(0, 0, 0, TOP_BAR);
-  g.addColorStop(0, '#2a1d14');
-  g.addColorStop(1, '#1a120c');
+  g.addColorStop(0, '#1d2538');
+  g.addColorStop(1, '#131a29');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, TOP_BAR);
   ctx.fillStyle = '#c9a24c';
