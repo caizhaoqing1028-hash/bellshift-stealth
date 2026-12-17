@@ -5,6 +5,7 @@ import { ROOM } from '../world/furnitureCover.js';
 import { planSlide, slotOrigin } from '../world/slidingHouse.js';
 import { WARN_SECONDS, nextBellLetter } from '../world/bellSchedule.js';
 import { FONT_SANS, pill } from './textStyle.js';
+import { claimLabel } from './labelBoard.js';
 
 export function paintNextSlide(ctx, L, state, time) {
   const { house, bell } = state;
@@ -141,6 +142,20 @@ export function paintSlideUnderway(ctx, L, state, time) {
   }
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'miter';
+  // Name the pit the room is sliding into, at its far end.
+  if (along >= s * 2.6) {
+    const nx = aheadX + aheadW / 2 + dx * (along / 2 - s * 0.9);
+    const ny = aheadY + aheadH / 2 + dy * (along / 2 - s * 0.9);
+    ctx.font = `700 ${Math.min(15, Math.max(10, Math.round(s * 0.5)))}px ${FONT_SANS}`;
+    ctx.fillStyle = 'rgba(240,205,130,0.9)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lx = dx !== 0 ? nx : aheadX + aheadW / 2;
+    const ly = dy !== 0 ? ny : aheadY + aheadH / 2 + s * 1.6;
+    ctx.fillText('THE SHAFT', lx, ly);
+    const tw = ctx.measureText('THE SHAFT').width;
+    claimLabel({ x: lx - tw / 2, y: ly - s * 0.35, w: tw, h: s * 0.7 });
+  }
   ctx.restore();
   // Who is riding, on the gap behind (if there is room for it).
   if ((dy !== 0 ? gapH : gapW) >= s * 2.2) {

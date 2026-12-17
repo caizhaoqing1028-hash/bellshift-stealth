@@ -1,7 +1,7 @@
 // Vision cones on screen, exactly the fan the guard's eyes cast: gold while he walks his round,
 // orange when he is suspicious or searching, red when he has raised the alarm. Walls bite into them,
 // so the safe shadow behind a bookcase is plain to see, and the pockets behind low furniture where a
-// crouching thief stays hidden are cut out of them in cool dark; a dark rim keeps the edge sharp.
+// crouching thief stays hidden are cut out of them too; a dark rim keeps the edge sharp.
 
 import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
@@ -21,15 +21,16 @@ export function coneColor(guard) {
 
 /**
  * The pockets of a cone where a crouching thief is hidden: behind each piece of low furniture the
- * guard can see, out to the reach low cover gives, drawn dark and cool inside the cone with a mint
- * edge, so where to duck reads at a glance.
+ * guard can see, out to the reach low cover gives. They are cut out of the cone, so the gaze is seen
+ * to stop at the furniture the way it stops at a wall, and where to duck reads at a glance.
  */
-function paintCoverPockets(ctx, L, guard, state, conePath) {
+function coverPockets(L, guard, state) {
   const space = spaceFor(state, guard.riding);
   const s = L.s;
   const cone = guard.cone;
   const reach = LOW_COVER_REACH;
-  const pockets = [];
+  const path = new Path2D();
+  let any = false;
   const r = Math.ceil(cone.range);
   const gx = guard.x - space.ox;
   const gy = guard.y - space.oy;
@@ -48,25 +49,25 @@ function paintCoverPockets(ctx, L, guard, state, conePath) {
         const len = Math.hypot(x - gx, y - gy) || 1;
         pts.push([x, y], [x + ((x - gx) / len) * reach, y + ((y - gy) / len) * reach]);
       }
-      pockets.push(hull(pts).map(([x, y]) => [L.ox + (x + space.ox) * s, L.oy + (y + space.oy) * s]));
+      hull(pts).forEach(([x, y], i) => {
+        const px = L.ox + (x + space.ox) * s;
+        const py = L.oy + (y + space.oy) * s;
+        if (i === 0) path.moveTo(px, py);
+        else path.lineTo(px, py);
+      });
+      path.closePath();
+      any = true;
     }
   }
-  if (!pockets.length) return;
-  ctx.save();
-  ctx.clip(conePath);
-  ctx.beginPath();
-  for (const poly of pockets) {
-    poly.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-  }
-  ctx.fillStyle = 'rgba(8,26,34,0.62)';
-  ctx.fill('nonzero');
-  ctx.strokeStyle = 'rgba(120,245,196,0.75)';
-  ctx.lineWidth = Math.max(1.5, s * 0.07);
-  ctx.setLineDash([s * 0.18, s * 0.14]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.restore();
+  return any ? path : null;
+}
+
+let scratch = null;
+function scratchCanvas(w, h) {
+  if (!scratch) scratch = document.createElement('canvas');
+  if (scratch.width < w) scratch.width = w;
+  if (scratch.height < h) scratch.height = h;
+  return scratch;
 }
 
 function hull(points) {
@@ -97,17 +98,45 @@ export function paintCone(ctx, L, guard, state = null) {
   path.moveTo(gx, gy);
   for (const p of cone.points) path.lineTo(L.ox + p.x * s, L.oy + p.y * s);
   path.closePath();
-  const grad = ctx.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-  grad.addColorStop(0, `rgba(${r},${g},${b},${0.8 * hot})`);
-  grad.addColorStop(0.7, `rgba(${r},${g},${b},${0.55 * hot})`);
-  grad.addColorStop(1, `rgba(${r},${g},${b},${0.4 * hot})`);
-  ctx.fillStyle = grad;
-  ctx.fill(path);
-  if (state) paintCoverPockets(ctx, L, guard, state, path);
-  ctx.strokeStyle = 'rgba(25,10,0,0.5)';
-  ctx.lineWidth = Math.max(3.5, s * 0.24);
+  // The fill is laid on a scratch canvas first, so the cover pockets can be cut out of it.
+  const xs = [gx, ...cone.points.map((p) => L.ox + p.x * s)];
+  const ys = [gy, ...cone.points.map((p) => L.oy + p.y * s)];
+  const bx = Math.floor(Math.min(...xs)) - 2;
+  const by = Math.floor(Math.min(...ys)) - 2;
+  const bw = Math.ceil(Math.max(...xs)) - bx + 4;
+  const bh = Math.ceil(Math.max(...ys)) - by + 4;
+  const pockets = state && typeof document !== 'undefined' ? coverPockets(L, guard, state) : null;
+  const fillOn = (c, dx, dy) => {
+    c.save();
+    c.translate(dx, dy);
+    const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${0.8 * hot})`);
+    grad.addColorStop(0.7, `rgba(${r},${g},${b},${0.55 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.42 * hot})`);
+    c.fillStyle = grad;
+    c.fill(path);
+    if (pockets) {
+      c.globalCompositeOperation = 'destination-out';
+      c.fillStyle = 'rgba(0,0,0,0.82)';
+      c.fill(pockets);
+    }
+    c.restore();
+  };
+  if (pockets && bw > 0 && bh > 0) {
+    const sc = scratchCanvas(bw, bh);
+    const sctx = sc.getContext('2d');
+    sctx.clearRect(0, 0, bw, bh);
+    fillOn(sctx, -bx, -by);
+    ctx.drawImage(sc, 0, 0, bw, bh, bx, by, bw, bh);
+  } else {
+    fillOn(ctx, 0, 0);
+  }
+  // A dark outer rim and a pale inner one: the edge of a gaze reads on any floor, lit or dark.
+  ctx.strokeStyle = 'rgba(20,8,0,0.7)';
+  ctx.lineWidth = Math.max(4, s * 0.26);
   ctx.stroke(path);
-  ctx.strokeStyle = `rgba(${Math.min(255, r + 20)},${Math.min(255, g + 30)},${Math.min(255, b + 40)},1)`;
-  ctx.lineWidth = Math.max(2, s * 0.12);
+  const pale = (c) => Math.round(c + (255 - c) * 0.55);
+  ctx.strokeStyle = `rgb(${pale(r)},${pale(g)},${pale(b)})`;
+  ctx.lineWidth = Math.max(2, s * 0.11);
   ctx.stroke(path);
 }

@@ -7,6 +7,7 @@ import { bellRopeNear } from '../items/bellRopes.js';
 import { lampWithinReach } from '../world/lightAndShadow.js';
 import { FONT_SANS, FONT_SERIF, pill } from '../render/textStyle.js';
 import { claimLabel } from '../render/labelBoard.js';
+import { nearMissShowing } from './nearMissBanner.js';
 
 export const HIDDEN_SECONDS = 2;
 
@@ -18,7 +19,8 @@ function prompt(ctx, L, x, y, text) {
 /** The prompt for what the interact key would do (the same order the heist itself checks). */
 export function paintInteractPrompts(ctx, L, state) {
   const thief = state.player;
-  if (state.status !== 'play' || thief.hiding) return;
+  // Not while a near miss is being told over the thief: one message at a time there.
+  if (state.status !== 'play' || thief.hiding || nearMissShowing(state)) return;
   const rope = bellRopeNear(state, thief.x, thief.y);
   if (rope) {
     prompt(ctx, L, rope.room.x + rope.rope.x, rope.room.y + rope.rope.y, 'RING THE BELL NOW');

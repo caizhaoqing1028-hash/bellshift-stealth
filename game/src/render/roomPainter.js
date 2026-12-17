@@ -118,8 +118,8 @@ function paintCoverMarks(ctx, g, s) {
   if (!hide && !LOW_COVER.has(g.prop)) return;
   const inset = s * 0.04;
   ctx.save();
-  ctx.strokeStyle = hide ? 'rgba(120,245,196,1)' : 'rgba(120,245,196,0.88)';
-  ctx.lineWidth = Math.max(2, s * (hide ? 0.15 : 0.12));
+  ctx.strokeStyle = 'rgba(120,245,196,1)';
+  ctx.lineWidth = Math.max(2.5, s * (hide ? 0.17 : 0.15));
   ctx.beginPath();
   ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
   ctx.stroke();
@@ -127,8 +127,8 @@ function paintCoverMarks(ctx, g, s) {
     // Low cover is hatched in mint as well, so it reads as cover even in the dark.
     ctx.save();
     ctx.clip();
-    ctx.strokeStyle = 'rgba(120,245,196,0.32)';
-    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.strokeStyle = 'rgba(120,245,196,0.5)';
+    ctx.lineWidth = Math.max(1.2, s * 0.075);
     const x0 = g.x * s;
     const y0 = g.y * s;
     const span = (g.w + g.h) * s;

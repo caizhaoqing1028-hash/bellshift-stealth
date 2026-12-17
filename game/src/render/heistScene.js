@@ -12,7 +12,7 @@ import { paintPickups } from './lootPainter.js';
 import { paintRouteReplay } from './routeReplay.js';
 import { paintSoundRings } from '../fx/soundRings.js';
 import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
-import { clearLabelBoard } from './labelBoard.js';
+import { claimLabel, clearLabelBoard } from './labelBoard.js';
 import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
 import { paintCoverShield } from '../fx/coverShield.js';
 import { paintHiddenFlash, paintInteractPrompts } from '../fx/interactPrompts.js';
@@ -59,6 +59,8 @@ export function paintHeistScene(ctx, L, state, time, view) {
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
   paintCoverShield(ctx, L, state);
+  // The people hold their places too, so no label is laid over a guard or over you.
+  for (const body of [state.player, ...state.guards]) claimLabel({ x: L.ox + (body.x - 0.8) * L.s, y: L.oy + (body.y - 0.8) * L.s, w: 1.6 * L.s, h: 1.6 * L.s });
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintNearMissMoment(ctx, L, state);
   paintHiddenFlash(ctx, L, state);
