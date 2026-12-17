@@ -5,8 +5,7 @@
 import { hidingPlaceNear } from '../player/hidingPlaces.js';
 import { bellRopeNear } from '../items/bellRopes.js';
 import { lampWithinReach } from '../world/lightAndShadow.js';
-import { FONT_SANS, FONT_SERIF, pill } from '../render/textStyle.js';
-import { claimLabel } from '../render/labelBoard.js';
+import { FONT_SANS, pill } from '../render/textStyle.js';
 import { nearMissShowing } from './nearMissBanner.js';
 
 export const HIDDEN_SECONDS = 2;
@@ -49,20 +48,12 @@ export function paintHiddenFlash(ctx, L, state) {
   const y = L.oy + thief.y * s;
   const age = state.time - state.lastHide.t;
   ctx.globalAlpha = Math.min(1, (HIDDEN_SECONDS - age) / 0.4);
-  const big = Math.min(52, Math.max(22, Math.round(s * 1.7)));
+  // A slab like the alarm's, in the safe mint: it pops a little bigger for a moment, then settles.
+  const pop = 1 + 0.2 * Math.max(0, 1 - age / 0.2);
+  const big = Math.round(Math.min(64, Math.max(26, s * 2.1)) * pop);
   const small = Math.min(16, Math.max(11, Math.round(s * 0.55)));
   const tag = pill(ctx, `YOU · IN THE ${thief.hiding.prop.toUpperCase()} · [E] STEP OUT`, x, y - s * 1.2, `900 ${small}px ${FONT_SANS}`, '#ffffff', 'rgba(20,90,70,0.95)', 7, 3, { inside: L.map, avoid: true });
-  ctx.font = `900 ${big}px ${FONT_SERIF}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const ty = tag.top - big * 0.62;
-  const w = ctx.measureText('HIDDEN!').width;
-  const cx = Math.max(L.map.x + w / 2 + 6, Math.min(L.map.x + L.map.w - w / 2 - 6, x));
-  claimLabel({ x: cx - w / 2, y: ty - big * 0.55, w, h: big * 1.1 });
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = 'rgba(0,30,20,0.92)';
-  ctx.strokeText('HIDDEN!', cx, ty);
-  ctx.fillStyle = '#78f5c4';
-  ctx.fillText('HIDDEN!', cx, ty);
+  const h = big + 16;
+  pill(ctx, 'HIDDEN!', x, tag.top - h / 2 - 4, `900 ${big}px ${FONT_SANS}`, '#ffffff', 'rgba(16,124,92,0.96)', 22, 8, { inside: L.map, avoid: true });
   ctx.globalAlpha = 1;
 }

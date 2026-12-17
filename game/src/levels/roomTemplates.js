@@ -20,7 +20,7 @@ const DOWN = [[3, 0], [3, 7]];
 export const ROOM_TEMPLATES = [
   // ---------------------------------------------------------------- Wing I: the Parlour Floor
   {
-    id: 'hall', name: 'Entrance Hall', floor: 'marble', doors: 'NESW', accent: '#d8b45a',
+    id: 'hall', name: 'Bell Hall', floor: 'marble', doors: 'NESW', accent: '#d8b45a',
     map: [
       'P......P',
       '..L..L..',
@@ -48,7 +48,7 @@ export const ROOM_TEMPLATES = [
     posts: { loop: { path: [[1, 2], [6, 2], [6, 5], [1, 5]] }, across: { path: ACROSS }, watch: { path: [[2, 2]], sweep: [-30, 90] } },
   },
   {
-    id: 'dining', name: 'Dining Room', floor: 'parquet', doors: 'NESW', accent: '#c98d4f',
+    id: 'dining', name: 'Banquet Hall', floor: 'parquet', doors: 'NESW', accent: '#c98d4f',
     map: [
       'L......L',
       '........',
@@ -76,7 +76,7 @@ export const ROOM_TEMPLATES = [
     posts: { loop: { path: RING }, across: { path: [[0, 3], [7, 3]] }, watch: { path: [[6, 6]], sweep: [180, 270] } },
   },
   {
-    id: 'study', name: 'Study', floor: 'walnut', doors: 'NSW', accent: '#a7c06a',
+    id: 'study', name: "Augusta's Study", floor: 'walnut', doors: 'NSW', accent: '#a7c06a',
     map: [
       'BB....BB',
       '.D...L..',
@@ -90,7 +90,7 @@ export const ROOM_TEMPLATES = [
     posts: { loop: { path: [[1, 3], [6, 3], [6, 6], [1, 6]] }, across: { path: [[0, 3], [7, 3]] }, watch: { path: [[6, 2]], sweep: [90, 200] } },
   },
   {
-    id: 'billiards', name: 'Billiard Room', floor: 'rug', doors: 'NESW', accent: '#6fbf8f',
+    id: 'billiards', name: 'Cue Room', floor: 'rug', doors: 'NESW', accent: '#6fbf8f',
     map: [
       'L......L',
       '........',
@@ -118,7 +118,7 @@ export const ROOM_TEMPLATES = [
     posts: { loop: { path: [[1, 1], [6, 1], [6, 6], [1, 6]] }, across: { path: ACROSS }, watch: { path: [[3, 3]], sweep: [0, 180] } },
   },
   {
-    id: 'kitchen', name: 'Kitchen', floor: 'terracotta', doors: 'NESW', accent: '#e07b52',
+    id: 'kitchen', name: 'Scullery', floor: 'terracotta', doors: 'NESW', accent: '#e07b52',
     map: [
       'CC.....V',
       '........',
@@ -133,7 +133,7 @@ export const ROOM_TEMPLATES = [
   },
   // ---------------------------------------------------------------- Wing II: the Library Stair
   {
-    id: 'library', name: 'Library', floor: 'walnut', doors: 'NESW', accent: '#d4a24c',
+    id: 'library', name: 'Riddle Library', floor: 'walnut', doors: 'NESW', accent: '#d4a24c',
     map: [
       'BB....BB',
       '........',

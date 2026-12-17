@@ -84,15 +84,17 @@ Promise.all(parts.map((p) => new Promise((ok) => { const im = new Image(); im.on
   .then(() => { window.__sheet = document.getElementById('c').toDataURL('image/jpeg', 0.82); });
 </script></body>`);
 
-const port = 9700 + Math.floor(Math.random() * 200);
 const profile = mkdtempSync(join(tmpdir(), 'bellshift-view-'));
-const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--allow-file-access-from-files', pathToFileURL(page).href], { stdio: 'ignore' });
+// Port 0: Chrome picks a free port (a random one can fall in a range Windows reserves) and writes
+// it to DevToolsActivePort in the profile.
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--allow-file-access-from-files', pathToFileURL(page).href], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   let ws = null;
-  for (let i = 0; i < 60 && !ws; i += 1) {
+  for (let i = 0; i < 160 && !ws; i += 1) {
     await sleep(250);
     try {
+      const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim();
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       const target = list.find((t) => t.type === 'page' && t.url.startsWith('file:'));
       if (target) ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -100,6 +102,7 @@ try {
       // still starting
     }
   }
+  if (!ws) throw new Error('Chrome did not open the contact sheet page');
   await new Promise((r) => ws.addEventListener('open', r));
   let id = 0;
   const ask = (expression) => new Promise((resolveAsk) => {

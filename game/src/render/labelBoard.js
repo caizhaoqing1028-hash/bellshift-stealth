@@ -48,3 +48,22 @@ export function freeLabelSpot(left, top, w, h) {
   rects.push(r);
   return r;
 }
+
+/**
+ * The nearest free place along the same row, moving right past whatever holds the spot (a room
+ * plate stepping clear of a guard who stands in its corner), at most maxShift; else a step up or down.
+ */
+export function freeLabelSpotAlong(left, top, w, h, maxShift) {
+  let x = left;
+  for (let i = 0; i < 6; i += 1) {
+    const r = { x, y: top, w, h };
+    const blocker = rects.find((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+    if (!blocker) {
+      rects.push(r);
+      return r;
+    }
+    x = blocker.x + blocker.w + 4;
+    if (x - left > maxShift) break;
+  }
+  return freeLabelSpot(left, top, w, h);
+}

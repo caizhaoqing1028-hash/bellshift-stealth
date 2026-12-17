@@ -14,6 +14,9 @@ import { nextBellLetter } from '../game/src/world/bellSchedule.js';
 import { clearSightLine, lowCoverBefore } from '../game/src/world/lineOfSight.js';
 import { angleGap, LOW_COVER_REACH } from '../game/src/guards/visionCone.js';
 import { playDuckCover, runToBell } from '../game/src/shots/coverScene.js';
+import { computeLayout, onMap } from '../game/src/render/layout.js';
+import { cameraAt } from '../game/src/render/camera.js';
+import { gateCentre } from '../game/src/world/tileGrid.js';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -26,6 +29,9 @@ const SLIDE = Number(process.env.SLIDE ?? 0.45);
 const SMALL_BONUS = Number(process.env.SMALL_BONUS ?? 2);
 const COMPANY = Number(process.env.COMPANY ?? 0);
 const SHIELD = Number(process.env.SHIELD ?? 0);
+const EXIT = Number(process.env.EXIT ?? 0);
+// A guard a few tiles off, so his sight line has room to be drawn before the cover stops it.
+const FAR = Number(process.env.FAR ?? 0);
 const levels = LEVELS.filter((l) => sizes.has(`${l.cols}x${l.rows}`));
 
 /** Floor tiles in a guard's gaze right now with low furniture just in front of them. */
@@ -105,12 +111,16 @@ for (const level of levels) {
           const apart = Math.hypot(w.x - state.player.x, w.y - state.player.y);
           // Guards near enough to share the close view (about 16 x 11 tiles round the thief), and
           // whether a room is sliding in that view.
-          const inView = (x, y) => Math.abs(x - state.player.x) < 15 && Math.abs(y - state.player.y) < 10.5;
+          // What the game's own close camera would show, centred on the thief.
+          const L = computeLayout(1280, 800, state.house, cameraAt(state.player.x, state.player.y));
+          const inView = (x, y) => onMap(L, x, y, 20);
           const company = state.guards.filter((g) => inView(g.x, g.y)).length;
+          const exitGate = gateCentre(state.house, state.gates[1]);
+          const exitInView = onMap(L, exitGate.x, exitGate.y, 30) ? 1 : 0;
           const slideRoom = state.house.moving ? state.house.rooms[state.house.moving.room] : null;
           const slideInView = slideRoom && inView(slideRoom.x + 5, slideRoom.y + 5) ? 1 : 0;
-          const score = onHim + wary + riding + (small ? SMALL_BONUS : 0) + (apart >= 3 && apart <= 6 ? 1 : 0) + Math.min(3, company - 1) * COMPANY + slideInView + Math.min(3, shield - 1) * SHIELD - Math.abs(near.pct - 70) / 20;
-          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, company, shield, score });
+          const score = onHim + wary + riding + (small ? SMALL_BONUS : 0) + (apart >= 3 && apart <= 6 ? 1 : 0) + (apart >= 4 && apart <= 7.5 ? FAR : 0) + Math.min(3, company - 1) * COMPANY + slideInView + Math.min(3, shield - 1) * SHIELD + exitInView * EXIT - Math.abs(near.pct - 70) / 20;
+          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, company, shield, exitInView, apart: Math.round(apart * 10) / 10, score });
         }
       }
     }
@@ -123,7 +133,7 @@ for (const f of found) {
   const n = perLevel.get(f.id) ?? 0;
   if (n >= 3) continue;
   perLevel.set(f.id, n + 1);
-  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · guards in view ${f.company} · cover ${f.shield} tiles · score ${f.score.toFixed(1)}`);
+  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · guards in view ${f.company} · cover ${f.shield} tiles · exit in view ${!!f.exitInView} · ${f.apart} tiles off · score ${f.score.toFixed(1)}`);
   if ([...perLevel.values()].reduce((a, b) => a + b, 0) >= top) break;
 }
 console.log(`${found.length} candidates`);

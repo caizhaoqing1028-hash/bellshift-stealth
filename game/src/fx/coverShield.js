@@ -1,6 +1,7 @@
 // Why a gaze finds nothing: when a guard looks straight at you but the low furniture in between hides
 // you (you are crouched behind it), that piece lights up mint inside his cone and a mint shield arc
-// stands between you and him. The cone still covers the floor, and the picture says why you are safe.
+// stands between you and him, with his line of sight drawn from his eyes and stopped dead at it. The
+// cone still covers the floor, and the picture says why you are safe.
 
 import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
@@ -42,6 +43,7 @@ export function paintCoverShield(ctx, L, state) {
     const x = L.ox + thief.x * s;
     const y = L.oy + thief.y * s;
     const a = Math.atan2(guard.y - thief.y, guard.x - thief.x);
+    paintBlockedSight(ctx, L, guard, x, y, a);
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(10,40,30,0.8)';
     ctx.lineWidth = Math.max(5, s * 0.3);
@@ -55,4 +57,60 @@ export function paintCoverShield(ctx, L, state) {
     ctx.stroke();
     ctx.lineCap = 'butt';
   }
+}
+
+/**
+ * His line of sight, drawn from his eyes toward you and stopped dead at the shield: a dashed beam in
+ * the cone's colour that ends in a mint spark where the furniture takes it.
+ */
+function paintBlockedSight(ctx, L, guard, x, y, a) {
+  const s = L.s;
+  const gx = L.ox + guard.x * s;
+  const gy = L.oy + guard.y * s;
+  const reach = Math.hypot(gx - x, gy - y);
+  const stopAt = s * 1.3;
+  const startAt = reach - s * 0.95;
+  if (startAt - stopAt < s * 0.6) return;
+  const cx = Math.cos(a);
+  const cy = Math.sin(a);
+  const x0 = x + cx * startAt;
+  const y0 = y + cy * startAt;
+  const x1 = x + cx * stopAt;
+  const y1 = y + cy * stopAt;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.setLineDash([s * 0.34, s * 0.2]);
+  ctx.strokeStyle = 'rgba(20,8,0,0.75)';
+  ctx.lineWidth = Math.max(5, s * 0.24);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgb(255,226,120)';
+  ctx.lineWidth = Math.max(2.5, s * 0.11);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // The spark where the sight line hits the cover.
+  const px = -cy;
+  const py = cx;
+  ctx.strokeStyle = 'rgba(10,40,30,0.85)';
+  ctx.lineWidth = Math.max(4, s * 0.2);
+  for (const k of [-1, -0.45, 0.45, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x1 + cx * s * 0.12 + px * k * s * 0.16, y1 + cy * s * 0.12 + py * k * s * 0.16);
+    ctx.lineTo(x1 + cx * s * 0.42 + px * k * s * 0.42, y1 + cy * s * 0.42 + py * k * s * 0.42);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgb(200,255,232)';
+  ctx.lineWidth = Math.max(2, s * 0.09);
+  for (const k of [-1, -0.45, 0.45, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x1 + cx * s * 0.12 + px * k * s * 0.16, y1 + cy * s * 0.12 + py * k * s * 0.16);
+    ctx.lineTo(x1 + cx * s * 0.42 + px * k * s * 0.42, y1 + cy * s * 0.42 + py * k * s * 0.42);
+    ctx.stroke();
+  }
+  ctx.restore();
 }

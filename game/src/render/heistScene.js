@@ -8,7 +8,7 @@ import { paintNextSlide, paintSlideUnderway } from './nextBellArrow.js';
 import { paintCone } from './conePainter.js';
 import { paintGuard, paintGuardLight, paintGuardTags, paintThief, paintThiefTag } from './actorPainter.js';
 import { paintPatrolRoutes } from './routePainter.js';
-import { paintPickups } from './lootPainter.js';
+import { paintPickups, paintTreasureLabel } from './lootPainter.js';
 import { paintRouteReplay } from './routeReplay.js';
 import { paintSoundRings } from '../fx/soundRings.js';
 import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
@@ -53,20 +53,22 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   paintLastSeenMarkers(ctx, L, state);
+  // The people hold their places first (a guard's ? or ! above him included): the room plates step
+  // aside for them, and every label after keeps clear of them too.
+  for (const body of [state.player, ...state.guards]) claimLabel({ x: L.ox + (body.x - 0.8) * L.s, y: L.oy + (body.y - 1.45) * L.s, w: 1.6 * L.s, h: 2.25 * L.s });
   // Room plates and gate names under the people, so a guard or the thief is never hidden by a name.
   paintRoomNames(ctx, L, state);
   paintGateLabels(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
   paintCoverShield(ctx, L, state);
-  // The people hold their places too, so no label is laid over a guard or over you.
-  for (const body of [state.player, ...state.guards]) claimLabel({ x: L.ox + (body.x - 0.8) * L.s, y: L.oy + (body.y - 0.8) * L.s, w: 1.6 * L.s, h: 1.6 * L.s });
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintNearMissMoment(ctx, L, state);
   paintHiddenFlash(ctx, L, state);
   paintThiefTag(ctx, L, state);
   for (const guard of state.guards) paintGuardTags(ctx, L, guard, state);
   paintLastSeenLabels(ctx, L, state);
+  paintTreasureLabel(ctx, L, state);
   paintInteractPrompts(ctx, L, state);
   paintOffscreenMarkers(ctx, L, state);
   paintBanners(ctx, L, state);

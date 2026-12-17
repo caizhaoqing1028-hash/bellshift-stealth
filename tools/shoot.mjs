@@ -21,12 +21,13 @@ const [width, height] = opt('--size', '1280x800').split('x').map(Number);
 const chrome = opt('--chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const shots = JSON.parse(readFileSync(opt('--shots', 'shots.json'), 'utf8')).filter((s) => !only || s.name.startsWith(only));
 const MAX_BYTES = 250 * 1024;
-const port = 9300 + Math.floor(Math.random() * 400);
 
 const profile = mkdtempSync(join(tmpdir(), 'bellshift-shoot-'));
 const proc = spawn(chrome, [
   '--headless=new',
-  `--remote-debugging-port=${port}`,
+  // Port 0: Chrome picks a free port itself (a fixed or random one can fall in a range Windows
+  // reserves) and writes it to DevToolsActivePort in the profile.
+  '--remote-debugging-port=0',
   `--user-data-dir=${profile}`,
   `--window-size=${width},${height}`,
   '--hide-scrollbars',
@@ -38,8 +39,9 @@ const proc = spawn(chrome, [
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function targetSocket() {
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 160; i += 1) {
     try {
+      const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim();
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       const page = list.find((t) => t.type === 'page');
       if (page) return page.webSocketDebuggerUrl;

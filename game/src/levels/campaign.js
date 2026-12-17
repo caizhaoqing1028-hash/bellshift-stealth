@@ -18,11 +18,11 @@ export const RECIPES = [
   { id: 'I-1', wing: 0, num: 1, name: 'The First Bell', treasure: 'the Silver Thimble', size: [2, 2], guards: 'F', period: 10, marbles: 2, seed: 1 },
   { id: 'I-2', wing: 0, num: 2, name: 'Ride the Parlour', treasure: 'the Music Box', size: [2, 2], guards: 'FP', period: 10, marbles: 2, seed: 12 },
   { id: 'I-3', wing: 0, num: 3, name: 'Tea for Two Footmen', treasure: 'the Sugar Tongs', size: [3, 2], guards: 'FF', period: 10, marbles: 3, seed: 4 },
-  { id: 'I-4', wing: 0, num: 4, name: 'The Shuffling Dining Room', treasure: 'the Gilt Gravy Boat', size: [3, 2], guards: 'FFP', period: 10, marbles: 3, seed: 16 },
+  { id: 'I-4', wing: 0, num: 4, name: 'The Shuffling Banquet', treasure: 'the Gilt Gravy Boat', size: [3, 2], guards: 'FFP', period: 10, marbles: 3, seed: 16 },
   { id: 'I-5', wing: 0, num: 5, name: 'Nine Rooms', treasure: 'the Ormolu Clock Key', size: [3, 3], guards: 'FFP', period: 10, marbles: 3, seed: 3 },
   { id: 'I-6', wing: 0, num: 6, name: 'Billiards at Midnight', treasure: 'the Ivory Cue Ball', size: [3, 3], guards: 'FFPF', period: 10, marbles: 3, seed: 22 },
   { id: 'I-7', wing: 0, num: 7, name: 'The Long Gallery', treasure: 'the Miniature of Augusta', size: [3, 3], guards: 'FFPP', period: 10, marbles: 3, treasureRoom: 'gallery', seed: 3 },
-  { id: 'I-8', wing: 0, num: 8, name: 'The Kitchen Bell', treasure: 'the Brass Pastry Seal', size: [3, 3], guards: 'FFFP', period: 9, marbles: 3, treasureRoom: 'kitchen', seed: 8 },
+  { id: 'I-8', wing: 0, num: 8, name: 'The Scullery Bell', treasure: 'the Brass Pastry Seal', size: [3, 3], guards: 'FFFP', period: 9, marbles: 3, treasureRoom: 'kitchen', seed: 8 },
   // II · The Library Stair
   { id: 'II-1', wing: 1, num: 1, name: 'Between the Stacks', treasure: 'the Folio of Riddles', size: [3, 2], guards: 'FP', period: 9, marbles: 3, treasureRoom: 'library', seed: 8 },
   { id: 'II-2', wing: 1, num: 2, name: 'The Reading Room Waltz', treasure: 'the Quillon Cipher', size: [3, 3], guards: 'FFP', period: 9, marbles: 3, treasureRoom: 'reading', seed: 6 },

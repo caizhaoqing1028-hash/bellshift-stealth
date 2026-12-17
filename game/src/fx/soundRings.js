@@ -75,13 +75,18 @@ export function paintSoundRings(ctx, L, state) {
       const text = `STEPS · ${guard.name.toUpperCase()}`;
       const tw = ctx.measureText(text).width + 12;
       const th = Math.min(13, Math.max(10, Math.round(s * 0.42))) + 6;
-      const ty = freeLabelSpot(x - tw / 2, y - (ring.r + 0.35) * s - th / 2, tw, th).y + th / 2;
+      // Kept inside the map, so a guard near its edge is still named.
+      const lx = Math.max(L.map.x + 4, Math.min(L.map.x + L.map.w - tw - 4, x - tw / 2));
+      const ly = Math.max(L.map.y + 4, Math.min(L.map.y + L.map.h - th - 4, y - (ring.r + 0.35) * s - th / 2));
+      const spot = freeLabelSpot(lx, ly, tw, th);
+      const ty = spot.y + th / 2;
+      const sx = spot.x + tw / 2;
       ctx.fillStyle = 'rgba(30,16,2,0.88)';
       ctx.beginPath();
-      ctx.roundRect(x - tw / 2, ty - th / 2, tw, th, th / 2);
+      ctx.roundRect(sx - tw / 2, ty - th / 2, tw, th, th / 2);
       ctx.fill();
       ctx.fillStyle = 'rgb(255,190,95)';
-      ctx.fillText(text, x, ty + 0.5);
+      ctx.fillText(text, sx, ty + 0.5);
     }
     if (style.label && k < 0.8) {
       // A small noise is named over where it happened; a big one rides on its own ring, clear of the

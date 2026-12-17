@@ -4,6 +4,7 @@
 import { pickupPosition } from '../items/treasureAndSilver.js';
 import { marbleInFlight } from '../items/marbles.js';
 import { pill, FONT_SANS } from './housePainter.js';
+import { onMap } from './layout.js';
 
 export function paintPickups(ctx, L, state, time) {
   const s = L.s;
@@ -75,7 +76,6 @@ export function paintPickups(ctx, L, state, time) {
     ctx.lineTo(x - s * 0.08, y);
     ctx.closePath();
     ctx.fill();
-    pill(ctx, t.name.toUpperCase(), x, y - s * 0.95, `800 ${Math.min(15, Math.max(10, Math.round(s * 0.5)))}px ${FONT_SANS}`, '#3a2400', '#ffd76a', 6, 2, { claim: true });
   }
   for (const marble of state.marbles) {
     const p = marbleInFlight(marble);
@@ -88,4 +88,15 @@ export function paintPickups(ctx, L, state, time) {
     ctx.arc(L.ox + p.x * s, L.oy + (p.y - p.lift) * s, s * 0.13, 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+/** The treasure's name over it, drawn with the other labels so it keeps clear of the people. */
+export function paintTreasureLabel(ctx, L, state) {
+  const t = state.treasure;
+  if (!t || t.taken) return;
+  const s = L.s;
+  const at = pickupPosition(state, t);
+  // Out of view, the edge pointer names it instead.
+  if (!onMap(L, at.x, at.y, -L.s)) return;
+  pill(ctx, t.name.toUpperCase(), L.ox + at.x * s, L.oy + at.y * s - s * 0.95, `800 ${Math.min(15, Math.max(10, Math.round(s * 0.5)))}px ${FONT_SANS}`, '#3a2400', '#ffd76a', 6, 2, { inside: L.map, avoid: true });
 }
