@@ -5,6 +5,8 @@
 
 import { pill, FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 import { NEAR_MISS_WORDS } from '../guards/suspicionAndAlarm.js';
+import { roomAtPoint } from '../world/slidingHouse.js';
+import { claimLabel } from '../render/labelBoard.js';
 
 export const NEAR_MISS_SECONDS = 2.6;
 
@@ -88,7 +90,7 @@ function paintEdgeFlash(ctx, L, rgb, strength) {
   if (strength <= 0) return;
   const cx = L.map.x + L.map.w / 2;
   const cy = L.map.y + L.map.h / 2;
-  const g = ctx.createRadialGradient(cx, cy, Math.min(L.map.w, L.map.h) * 0.35, cx, cy, Math.max(L.map.w, L.map.h) * 0.7);
+  const g = ctx.createRadialGradient(cx, cy, Math.min(L.map.w, L.map.h) * 0.45, cx, cy, Math.max(L.map.w, L.map.h) * 0.72);
   g.addColorStop(0, `rgba(${rgb},0)`);
   g.addColorStop(1, `rgba(${rgb},${strength})`);
   ctx.fillStyle = g;
@@ -108,7 +110,7 @@ export function paintNearMissMoment(ctx, L, state) {
   const alarm = state.lastAlarm;
   if (alarm) {
     const age = state.time - alarm.t;
-    if (age >= 0 && age < 2.2) paintEdgeFlash(ctx, L, '255,30,20', 0.5 * Math.max(0, 1 - age / 2.2));
+    if (age >= 0 && age < 2.2) paintEdgeFlash(ctx, L, '255,30,20', 0.3 * Math.max(0, 1 - age / 2.2));
   }
   if (!nearMissShowing(state)) return;
   const nm = state.lastNearMiss;
@@ -119,9 +121,11 @@ export function paintNearMissMoment(ctx, L, state) {
   const x = L.ox + state.player.x * s;
   const y = L.oy + state.player.y * s;
   const words = NEAR_MISS_WORDS[nm.why] ?? NEAR_MISS_WORDS.sight;
-  const big = Math.max(18, Math.round(s * 1.15));
-  const small = Math.max(12, Math.round(s * 0.62));
-  const top = y - s * 1.35;
+  const big = Math.min(34, Math.max(18, Math.round(s * 1.15)));
+  const small = Math.min(17, Math.max(12, Math.round(s * 0.62)));
+  const room = roomAtPoint(state.house, state.player.x, state.player.y);
+  const below = room && state.player.y - room.y < 5.6;
+  const top = below ? y + s * 1.45 + big : y - s * 1.35;
   // The callout leans away from the guard who lost you, so his own tag stays readable.
   const guard = state.guards[nm.guard];
   const align = guard && guard.x > state.player.x + 0.5 ? 'right' : guard && guard.x < state.player.x - 0.5 ? 'left' : 'center';
@@ -131,13 +135,16 @@ export function paintNearMissMoment(ctx, L, state) {
   const tw = ctx.measureText(text).width + 16;
   const left = align === 'right' ? ax - tw : align === 'left' ? ax : ax - tw / 2;
   const shift = Math.max(L.map.x + 4 - left, Math.min(0, L.map.x + L.map.w - 4 - (left + tw)));
-  const why = pill(ctx, text, ax + shift, top, `900 ${small}px ${FONT_SANS}`, '#fff7e0', 'rgba(150,50,6,0.95)', 8, 3, align);
+  const why = pill(ctx, text, ax + shift, top, `900 ${small}px ${FONT_SANS}`, '#fff7e0', 'rgba(150,50,6,0.95)', 8, 3, { align, claim: true });
   ctx.font = `900 ${big}px ${FONT_SERIF}`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 5;
   ctx.strokeStyle = 'rgba(40,10,0,0.92)';
   const ny = top - why.h / 2 - big * 0.62;
+  const bigW = ctx.measureText('NEAR MISS!').width;
+  const bigLeft = align === 'right' ? ax + shift - bigW : align === 'left' ? ax + shift : ax + shift - bigW / 2;
+  claimLabel({ x: bigLeft, y: ny - big * 0.55, w: bigW, h: big * 1.1 });
   ctx.strokeText('NEAR MISS!', ax + shift, ny);
   ctx.fillStyle = '#ffb23a';
   ctx.fillText('NEAR MISS!', ax + shift, ny);

@@ -5,6 +5,7 @@
 import { createHeist, stepHeist, IDLE_INTENT } from '../heist/heistSession.js';
 import { LEVEL_BY_ID } from '../levels/campaign.js';
 import { computeLayout } from '../render/layout.js';
+import { cameraAt } from '../render/camera.js';
 import { paintHeistScene } from '../render/heistScene.js';
 import { autopilotIntent, createAutopilot } from './autopilot.js';
 import { paintCampaignMap } from '../ui/campaignMap.js';
@@ -70,7 +71,14 @@ export async function stageShot(name, ctx, canvas) {
     const toss = params.has('toss') ? nums('toss', '0,0') : null;
     state = playBellCover(state, { at: nums('at', '5,5'), toss, throwDelay: Number(params.get('delay') ?? 0.1), slideAt: Number(params.get('slide') ?? 0.5) }).state;
   } else if (name === 'results') {
+    // Real progress first (as on the campaign map), so the card's campaign strip shows heists won.
+    for (let i = 0; i < Number(params.get('played') ?? 0); i += 1) {
+      const run = createHeist(LEVELS[i]);
+      playForward(run, 400, (s) => s.status === 'escaped');
+      if (run.status === 'escaped') recordResult(LEVELS[i].id, run.result);
+    }
     playForward(state, 400, (s) => s.status === 'escaped', { ride: params.has('ride') });
+    if (state.status === 'escaped') recordResult(level.id, state.result);
   } else if (name === 'alarm') {
     // ?shot=alarm&level=IV-6&at=5&guard=warden&pick=0&ahead=3&bolt=70&after=0.6
     runFor(state, Number(params.get('at') ?? 4));
@@ -84,7 +92,9 @@ export async function stageShot(name, ctx, canvas) {
   } else {
     playForward(state, Number(params.get('t') ?? 6));
   }
-  const L = computeLayout(w, h, state.house);
+  // The camera of the game: close on the thief (as play shows it), or the whole house with &zoom=house.
+  const camera = params.get('zoom') === 'house' || state.status === 'escaped' ? null : cameraAt(state.player.x, state.player.y);
+  const L = computeLayout(w, h, state.house, camera);
   const view = { routes: params.has('routes') };
   await paintTwice(() => {
     paintHeistScene(ctx, L, state, state.time, view);

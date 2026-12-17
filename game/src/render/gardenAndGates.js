@@ -59,7 +59,7 @@ export function paintGates(ctx, L, state) {
     const label = exit ? (state.player.hasTreasure ? 'EXIT · OPEN' : 'EXIT · LOCKED') : 'ENTRY';
     const cx = gx + gw / 2;
     const cy = gy + gh / 2;
-    const font = `800 ${Math.max(11, Math.round(s * 0.6))}px ${FONT_SANS}`;
+    const font = `800 ${Math.min(16, Math.max(11, Math.round(s * 0.6)))}px ${FONT_SANS}`;
     ctx.font = font;
     const half = ctx.measureText(label).width / 2 + 10;
     let lx = cx;
@@ -72,6 +72,6 @@ export function paintGates(ctx, L, state) {
       lx = Math.max(L.map.x + half + 2, Math.min(L.map.x + L.map.w - half - 2, cx));
       ly = gy - 14;
     }
-    pill(ctx, label, lx, ly, font, exit ? '#0d2b1c' : '#141c2c', exit ? '#8ff0b8' : '#c2d3ff', 7, 4);
+    pill(ctx, label, lx, ly, font, exit ? '#0d2b1c' : '#141c2c', exit ? '#8ff0b8' : '#c2d3ff', 7, 4, { claim: true });
   }
 }

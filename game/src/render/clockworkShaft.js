@@ -47,11 +47,11 @@ export function paintShaft(ctx, L, c, r, time) {
   ctx.lineWidth = Math.max(2, s * 0.14);
   ctx.strokeRect(px + s * 0.4, py + s * 0.4, size - s * 0.8, size - s * 0.8);
   ctx.fillStyle = 'rgba(230,190,110,0.85)';
-  ctx.font = `600 ${Math.max(10, Math.round(s * 0.62))}px ${FONT_SERIF}`;
+  ctx.font = `600 ${Math.min(18, Math.max(10, Math.round(s * 0.62)))}px ${FONT_SERIF}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('THE SHAFT', px + size / 2, py + size / 2 - s * 0.4);
-  ctx.font = `${Math.max(9, Math.round(s * 0.46))}px ${FONT_SANS}`;
+  ctx.font = `${Math.min(13, Math.max(9, Math.round(s * 0.46)))}px ${FONT_SANS}`;
   ctx.fillStyle = 'rgba(230,190,110,0.6)';
   ctx.fillText('a room slides in here at the bell', px + size / 2, py + size / 2 + s * 0.5);
 }

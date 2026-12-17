@@ -1,0 +1,34 @@
+// Labels on the house never sit on one another. Each frame starts with an empty board; the room
+// plates claim their places first, then every tag, callout and marker label takes the nearest free
+// place to where it wants to be, a step up or down if something is already there.
+
+let rects = [];
+
+export function clearLabelBoard() {
+  rects = [];
+}
+
+/** Hold a rectangle (a room plate, a callout) that later labels keep clear of. */
+export function claimLabel(rect) {
+  rects.push(rect);
+}
+
+function hits(r) {
+  return rects.some((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+}
+
+/** The nearest free place for a w x h label whose top-left would be (left, top); it is then held. */
+export function freeLabelSpot(left, top, w, h) {
+  const step = h + 3;
+  for (let i = 0; i <= 8; i += 1) {
+    const k = i === 0 ? 0 : (i % 2 === 1 ? 1 : -1) * Math.ceil(i / 2);
+    const r = { x: left, y: top + k * step, w, h };
+    if (!hits(r)) {
+      rects.push(r);
+      return r;
+    }
+  }
+  const r = { x: left, y: top, w, h };
+  rects.push(r);
+  return r;
+}

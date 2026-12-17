@@ -17,6 +17,7 @@ export function paintControlsBar(ctx, L, state) {
     ['E', 'hide · rope · snuff'],
     ['CLICK', `throw marble ×${state.player.marbles}`],
     ['V', 'routes'],
+    ['Z', L.close ? 'whole house' : 'close view'],
     ['R', 'restart'],
     ['ESC', 'pause'],
   ];

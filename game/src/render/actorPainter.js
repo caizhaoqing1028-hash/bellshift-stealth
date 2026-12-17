@@ -6,6 +6,7 @@ import { paintLantern } from './lightPainter.js';
 import { pill, FONT_SANS } from './housePainter.js';
 import { isLit } from '../world/lightAndShadow.js';
 import { nearMissShowing } from '../fx/nearMissBanner.js';
+import { claimLabel } from './labelBoard.js';
 
 function suspicionColor(pct) {
   if (pct >= 100) return '#ff4b3e';
@@ -124,15 +125,17 @@ export function paintGuard(ctx, L, guard, time) {
 }
 
 /** Name tag, ? or !, and speech bubble, drawn above everything so they stay readable. */
-export function paintGuardTags(ctx, L, guard) {
+export function paintGuardTags(ctx, L, guard, state = null) {
   const s = L.s;
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
-  const fs = Math.max(10, Math.round(s * 0.5));
+  const fs = Math.min(15, Math.max(10, Math.round(s * 0.5)));
   const pct = Math.round(guard.suspicion);
   const trend = guard.cooling && guard.state !== 'alarm' ? ' ↓' : '';
   const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%${trend}` : guard.name.toUpperCase();
-  pill(ctx, label, x, y + s * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2);
+  // A guard off the edge of the close view keeps his tag off it too (it is only nudged in from the edge).
+  const onScreen = x > L.map.x - s && x < L.map.x + L.map.w + s;
+  pill(ctx, label, x, y + s * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2, { inside: onScreen ? L.map : null, avoid: true });
   let icon = null;
   if (guard.state === 'alarm') icon = { t: '!', bg: '#ff3b30' };
   else if (guard.state !== 'patrol' && guard.state !== 'return') icon = { t: '?', bg: '#ffb020' };
@@ -147,20 +150,23 @@ export function paintGuardTags(ctx, L, guard) {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#1a0d00';
-    ctx.font = `900 ${Math.round(s * 0.56)}px ${FONT_SANS}`;
+    ctx.font = `900 ${Math.min(17, Math.round(s * 0.56))}px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(icon.t, x, iy + 1);
   }
-  if (guard.bark) {
+  // While the alarm splash says it, the guard who raised it need not say it too.
+  const splash = state && state.lastAlarm && state.lastAlarm.guard === guard.id && state.time - state.lastAlarm.t < 1.6;
+  if (guard.bark && !splash) {
     const by = y - s * (icon ? 1.75 : 1.2);
-    const font = `italic 600 ${Math.max(10, Math.round(s * 0.52))}px ${FONT_SANS}`;
+    const font = `italic 600 ${Math.min(15, Math.max(10, Math.round(s * 0.52)))}px ${FONT_SANS}`;
     ctx.font = font;
     const w = ctx.measureText(guard.bark.text).width + 14;
     const h = Math.max(10, Math.round(s * 0.52)) + 8;
     ctx.fillStyle = 'rgba(255,252,240,0.96)';
     ctx.strokeStyle = 'rgba(40,30,20,0.9)';
     ctx.lineWidth = 1.5;
+    claimLabel({ x: x - w / 2, y: by - h / 2, w, h: h + 6 });
     ctx.beginPath();
     ctx.roundRect(x - w / 2, by - h / 2, w, h, 6);
     ctx.moveTo(x - 4, by + h / 2);
@@ -230,6 +236,6 @@ export function paintThiefTag(ctx, L, state) {
   const y = L.oy + thief.y * s;
   const status = thiefStatus(state);
   const bg = { safe: 'rgba(20,90,70,0.92)', danger: 'rgba(200,40,30,0.95)', warn: 'rgba(170,110,10,0.92)', info: 'rgba(60,70,120,0.92)' }[status.tone];
-  const fs = Math.max(12, Math.round(s * 0.62));
-  pill(ctx, `YOU · ${status.text}`, x, y - s * 1.2, `900 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 7, 3);
+  const fs = Math.min(17, Math.max(12, Math.round(s * 0.62)));
+  pill(ctx, `YOU · ${status.text}`, x, y - s * 1.2, `900 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 7, 3, { inside: L.map, avoid: true });
 }

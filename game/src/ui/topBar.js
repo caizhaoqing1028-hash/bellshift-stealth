@@ -5,6 +5,7 @@ import { FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 import { ALERT_NAMES } from '../guards/suspicionAndAlarm.js';
 import { formatTime } from '../heist/scoring.js';
 import { TOP_BAR } from '../render/layout.js';
+import { LEVELS } from '../levels/campaign.js';
 
 const ALERT_COLORS = ['#4fd1a5', '#ffd15a', '#ff9a2e', '#ff4438'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
@@ -38,7 +39,7 @@ export function paintTopBar(ctx, L, state, time) {
   ctx.fillRect(lx - 8, 10, 2, TOP_BAR - 20);
   ctx.fillStyle = '#e0b85a';
   ctx.font = `800 15px ${FONT_SERIF}`;
-  const badge = `${ROMAN[level.wing]}·${level.num}`;
+  const badge = `HEIST ${LEVELS.indexOf(level) + 1} OF ${LEVELS.length}`;
   ctx.fillText(badge, lx + 6, 21);
   const badgeW = ctx.measureText(badge).width;
   ctx.fillStyle = '#fff1d0';

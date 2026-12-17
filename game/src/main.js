@@ -2,12 +2,14 @@
 // Boot and the one loop: input is read each frame, the heist advances in fixed 1/60 s steps, and the
 // screen paints what is there. Screens: title, campaign map, heist, pause, results.
 //
-// ?level=I-3 starts that heist at once; ?shot=<name> stages a screenshot scene (see shots/).
+// ?level=I-3 starts that heist at once; ?zoom=house starts in the whole-house view; ?shot=<name>
+// stages a screenshot scene (see shots/).
 
 import { createHeist, stepHeist, IDLE_INTENT } from './heist/heistSession.js';
 import { LEVELS, LEVEL_BY_ID } from './levels/campaign.js';
 import { paintHeistScene } from './render/heistScene.js';
 import { computeLayout, toWorld } from './render/layout.js';
+import { createCamera, followThief, toggleZoom } from './render/camera.js';
 import { createInput } from './core/input.js';
 import { loadProgress, recordResult } from './core/progressSave.js';
 import { startAudio } from './audio/synthSounds.js';
@@ -37,6 +39,7 @@ const app = {
   heist: null,
   level: null,
   view: { routes: false },
+  camera: createCamera(params.get('zoom') === 'house' ? 'house' : 'close'),
   campaignSelect: 0,
   time: 0,
   resultsShown: null,
@@ -49,6 +52,8 @@ function announce(text) {
 function startLevel(level) {
   app.level = level;
   app.heist = createHeist(level);
+  app.camera.x = null;
+  app.camera.y = null;
   app.pilot = params.has('pilot') ? createAutopilot() : null;
   window.__heist = app.heist;
   app.screen = 'play';
@@ -120,7 +125,10 @@ function runGame() {
 
     if (app.screen === 'play' || app.screen === 'paused' || app.screen === 'results') {
       const heist = app.heist;
-      const L = computeLayout(canvas.width, canvas.height, heist.house);
+      if (app.screen === 'play' && presses.includes('KeyZ')) toggleZoom(app.camera);
+      followThief(app.camera, heist, app.screen === 'play' ? dt : 0);
+      // The results show the whole house, so the route replay can be read end to end.
+      const L = computeLayout(canvas.width, canvas.height, heist.house, app.screen === 'results' ? null : app.camera);
       if (app.screen === 'play') {
         if (presses.includes('Escape') || presses.includes('KeyP')) app.screen = 'paused';
         if (presses.includes('KeyV')) app.view.routes = !app.view.routes;

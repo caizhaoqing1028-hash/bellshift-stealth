@@ -75,7 +75,7 @@ export function paintPickups(ctx, L, state, time) {
     ctx.lineTo(x - s * 0.08, y);
     ctx.closePath();
     ctx.fill();
-    pill(ctx, t.name.toUpperCase(), x, y - s * 0.95, `800 ${Math.max(10, Math.round(s * 0.5))}px ${FONT_SANS}`, '#3a2400', '#ffd76a', 6, 2);
+    pill(ctx, t.name.toUpperCase(), x, y - s * 0.95, `800 ${Math.min(15, Math.max(10, Math.round(s * 0.5)))}px ${FONT_SANS}`, '#3a2400', '#ffd76a', 6, 2, { claim: true });
   }
   for (const marble of state.marbles) {
     const p = marbleInFlight(marble);

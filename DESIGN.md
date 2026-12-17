@@ -25,8 +25,13 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 - Cones are gold while a guard walks his round, orange when he is wary, red at the alarm.
 - A room mid-slide leaves a dashed ghost of its slot, streaks behind it and chevrons ahead, labelled
   with who is riding; the next slide is an arrow with the seconds left.
-- Panels never cover the house. A wide house gets one panel on the right; a square house gets the bell
-  board and the watch on its left and the key to the floor on its right, so no floor is left bare.
+- The camera follows you close, about three rooms across, so guards, cones and cover are big; Z shows
+  the whole house to plan the bells, and the bell board's miniature always shows the whole puzzle. The
+  treasure, then the exit, are pointed at from the map's edge when they are out of view.
+- Labels never sit on one another: room plates first, then your tag, then the guards', each moving
+  to the nearest free place. A guard you cannot see is named by his footsteps ("STEPS · WENDLE").
+- Panels never cover the house. In the whole-house view a wide house gets one panel on the right; a
+  square house gets the bell board and the watch on its left and the key to the floor on its right.
 
 ## Why 2D top-down
 The judge reads a shrunk screenshot: a flat top-down plan shows the whole puzzle grid, every vision cone,

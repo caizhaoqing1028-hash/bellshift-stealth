@@ -11,7 +11,9 @@ import { paintPatrolRoutes } from './routePainter.js';
 import { paintPickups } from './lootPainter.js';
 import { paintRouteReplay } from './routeReplay.js';
 import { paintSoundRings } from '../fx/soundRings.js';
-import { paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
+import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
+import { clearLabelBoard } from './labelBoard.js';
+import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
 import { paintBanners, paintNearMissMoment, paintOpeningTip, paintRuleRibbon } from '../fx/nearMissBanner.js';
 import { tipFor } from '../levels/heistTips.js';
 import { paintTopBar } from '../ui/topBar.js';
@@ -20,6 +22,7 @@ import { paintControlsBar } from '../ui/controlsBar.js';
 
 /** Just the living house (no bars or panels): the title screen's backdrop. */
 export function paintHouseAlive(ctx, L, state, time) {
+  clearLabelBoard();
   paintHouse(ctx, L, state, time);
   paintSlideUnderway(ctx, L, state, time);
   paintPatrolRoutes(ctx, L, state, false);
@@ -32,6 +35,7 @@ export function paintHouseAlive(ctx, L, state, time) {
 }
 
 export function paintHeistScene(ctx, L, state, time, view) {
+  clearLabelBoard();
   ctx.save();
   ctx.beginPath();
   ctx.rect(L.map.x, L.map.y, L.map.w, L.map.h);
@@ -48,10 +52,13 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintLastSeenMarkers(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
+  // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintRoomNames(ctx, L, state);
-  for (const guard of state.guards) paintGuardTags(ctx, L, guard);
-  paintThiefTag(ctx, L, state);
   paintNearMissMoment(ctx, L, state);
+  paintThiefTag(ctx, L, state);
+  for (const guard of state.guards) paintGuardTags(ctx, L, guard, state);
+  paintLastSeenLabels(ctx, L, state);
+  paintOffscreenMarkers(ctx, L, state);
   paintRuleRibbon(ctx, L);
   paintBanners(ctx, L, state);
   paintOpeningTip(ctx, L, state, tipFor(state.level));

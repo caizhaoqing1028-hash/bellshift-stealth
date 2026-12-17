@@ -55,7 +55,7 @@ export function paintNextSlide(ctx, L, state, time) {
   ctx.fill();
   ctx.lineCap = 'butt';
   const label = warn ? `BELL IN ${Math.max(0, bell.timer).toFixed(1)}s` : `NEXT BELL ${Math.ceil(bell.timer)}s`;
-  pill(ctx, label, (start.x + end.x) / 2, (start.y + end.y) / 2 - s * 0.9, `800 ${Math.max(11, Math.round(s * (warn ? 0.72 : 0.58)))}px ${FONT_SANS}`, '#2a1a05', warn ? '#ffd36a' : 'rgba(255,214,120,0.85)', 7, 3);
+  pill(ctx, label, (start.x + end.x) / 2, (start.y + end.y) / 2 - s * 0.9, `800 ${Math.min(warn ? 19 : 16, Math.max(11, Math.round(s * (warn ? 0.72 : 0.58))))}px ${FONT_SANS}`, '#2a1a05', warn ? '#ffd36a' : 'rgba(255,214,120,0.85)', 7, 3, { claim: true });
 }
 
 /**
@@ -146,14 +146,14 @@ export function paintSlideUnderway(ctx, L, state, time) {
   if ((dy !== 0 ? gapH : gapW) >= s * 2.2) {
     const aboard = state.guards.filter((g) => g.riding).length;
     const riders = state.player.riding ? 'WITH YOU INSIDE' : aboard === 1 ? '1 GUARD ABOARD' : `${aboard || 'NO'} GUARDS ABOARD`;
-    let size = Math.max(11, Math.round(s * 0.62));
+    let size = Math.min(17, Math.max(11, Math.round(s * 0.62)));
     ctx.font = `900 ${size}px ${FONT_SANS}`;
     const widest = Math.max(ctx.measureText(riders).width, ctx.measureText(`SLIDING ${moving.arrow}`).width) + 16;
     if (widest > gapW - 6) size = Math.max(9, Math.floor((size * (gapW - 6)) / widest));
     const font = `900 ${size}px ${FONT_SANS}`;
     const mx = gapX + gapW / 2;
     const my = gapY + gapH / 2;
-    pill(ctx, `SLIDING ${moving.arrow}`, mx, my - size * 0.75, font, '#2a1a05', 'rgba(255,214,110,0.95)', 8, 3);
-    pill(ctx, riders, mx, my + size * 0.85, font, state.player.riding ? '#04222c' : '#2a1a05', state.player.riding ? 'rgba(120,235,255,0.95)' : 'rgba(255,214,110,0.95)', 8, 3);
+    pill(ctx, `SLIDING ${moving.arrow}`, mx, my - size * 0.75, font, '#2a1a05', 'rgba(255,214,110,0.95)', 8, 3, { claim: true });
+    pill(ctx, riders, mx, my + size * 0.85, font, state.player.riding ? '#04222c' : '#2a1a05', state.player.riding ? 'rgba(120,235,255,0.95)' : 'rgba(255,214,110,0.95)', 8, 3, { claim: true });
   }
 }

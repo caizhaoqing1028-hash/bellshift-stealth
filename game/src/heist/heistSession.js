@@ -233,9 +233,8 @@ function handleEvents(state) {
       const guard = state.guards[e.guard];
       state.stats.nearMisses += 1;
       state.stirUntil = state.time + 6;
-      state.lastNearMiss = { ...e, name: guard.name, t: state.time };
-      const words = NEAR_MISS_WORDS[e.why] ?? NEAR_MISS_WORDS.sight;
-      banner(state, `NEAR MISS · ${guard.name.toUpperCase()} LOST YOU`, 'near', `${words.line} · the house stirs`);
+      // Told where it happened: a callout over the thief says how you got away (fx/nearMissBanner.js).
+      state.lastNearMiss = { ...e, name: guard.name, line: (NEAR_MISS_WORDS[e.why] ?? NEAR_MISS_WORDS.sight).line, t: state.time };
     } else if (e.type === 'caught' && state.status === 'play') {
       state.status = 'caught';
       state.statusTimer = 1.9;
@@ -244,9 +243,6 @@ function handleEvents(state) {
     } else if (e.type === 'treasure') {
       saveCheckpoint(state);
       banner(state, `${e.name.toUpperCase()} TAKEN`, 'good', 'Checkpoint saved · now reach the exit gate');
-    } else if (e.type === 'toll') {
-      const room = state.house.rooms[e.room];
-      banner(state, `BELL · ${room.bp.name.toUpperCase()} SLIDES ${e.arrow}`, 'bell');
     }
   }
 }

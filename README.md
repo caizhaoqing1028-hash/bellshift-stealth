@@ -28,7 +28,7 @@ node serve.ts
 ```
 
 Controls: WASD move · SHIFT sneak · SPACE run · E hide / pull rope / snuff lamp · click to throw a marble ·
-V show every patrol route · R restart · ESC pause.
+V show every patrol route · Z close view / whole house · R restart · ESC pause.
 
 Tools: `node tools/check-levels.mjs` proves every heist can be done as the house turns; `node tools/smoke-test.mjs`
 plays every heist with the autopilot thief; `node tools/shoot.mjs` takes the screenshots (true frames of the
