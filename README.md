@@ -11,8 +11,9 @@ bell board, ride a room out of a guard's gaze, or pull a bell-rope to make the h
 
 - 32 heists on 4 floors, 30 named rooms, 4 kinds of guard (lantern footmen, sweeping porters, hounds that
   hear everything, bell-wardens whose alarm makes the house shuffle faster)
-- Vision cones cut by walls and tall furniture; low furniture hides you while you sneak; lamplight shows
-  you, the dark keeps you
+- Vision cones cut by walls and tall furniture; low furniture hides you while you sneak (the shadow it
+  throws is cut out of the cone, and when it saves you the guard's sight line is drawn stopping at it);
+  lamplight shows you, the dark keeps you
 - Footsteps ring by floor (rug quiet, marble loud), and guards' footsteps ring through walls
 - Suspicion that climbs, investigates, searches and gives up, and only then the alarm; each near miss says
   how you got away; a searching guard's target (the CLINK he heard, where he last saw you) is drawn
@@ -32,7 +33,8 @@ V show every patrol route · Z close view / whole house · R restart · ESC paus
 
 Tools: `node tools/check-levels.mjs` proves every heist can be done as the house turns; `node tools/smoke-test.mjs`
 plays every heist with the autopilot thief; `node tools/shoot.mjs` takes the screenshots (true frames of the
-game, staged with its own rules; `tools/find-cover.mjs` and `tools/find-alarm.mjs` pick the moments).
+game, staged with its own rules; `tools/find-duck.mjs`, `tools/find-alarm.mjs` and `tools/find-lure.mjs` pick
+the moments).
 
 ---
 

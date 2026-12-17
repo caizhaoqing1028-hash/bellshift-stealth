@@ -53,8 +53,9 @@ export function paintHouse(ctx, L, state, time) {
   paintOuterWall(ctx, L, house);
   paintGates(ctx, L, state);
   if (house.moving) {
-    // Mid-slide, the slide's own labels and chevrons say what the shaft is doing.
-    paintShaft(ctx, L, house.moving.from.c, house.moving.from.r, time, false);
+    // Mid-slide, the slide's own labels and chevrons say what the shaft is doing; the clockwork
+    // turns only in the shaft the room is sliding into, the slot it leaves is a plain dark pit.
+    paintShaft(ctx, L, house.moving.from.c, house.moving.from.r, time, false, false);
     paintShaft(ctx, L, house.moving.to.c, house.moving.to.r, time, false);
   } else {
     paintShaft(ctx, L, house.hole.c, house.hole.r, time);
