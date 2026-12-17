@@ -56,6 +56,21 @@ export function paintGates(ctx, L, state) {
     ctx.strokeStyle = exit ? '#c8ffd9' : '#d6e2ff';
     ctx.lineWidth = Math.max(1.5, s * 0.1);
     ctx.strokeRect(gx + 1, gy + 1, gw - 2, gh - 2);
+  }
+}
+
+/** The gates' names, drawn with the other labels (after the rooms) so none is hidden by a wall. */
+export function paintGateLabels(ctx, L, state) {
+  const s = L.s;
+  for (const gate of state.gates) {
+    const tiles = gateTiles(state.house, gate);
+    const xs = tiles.map((t) => t[0]);
+    const ys = tiles.map((t) => t[1]);
+    const gx = L.ox + Math.min(...xs) * s;
+    const gy = L.oy + Math.min(...ys) * s;
+    const gw = (Math.max(...xs) - Math.min(...xs) + 1) * s;
+    const gh = (Math.max(...ys) - Math.min(...ys) + 1) * s;
+    const exit = gate.role === 'exit';
     const label = exit ? (state.player.hasTreasure ? 'EXIT · OPEN' : 'EXIT · LOCKED') : 'ENTRY';
     const cx = gx + gw / 2;
     const cy = gy + gh / 2;

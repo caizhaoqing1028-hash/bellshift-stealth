@@ -3,7 +3,7 @@
 // guards, the thief, then the labels that must stay readable on top, and finally the bars and the
 // side panel around the house.
 
-import { paintHouse, paintRoomNames } from './housePainter.js';
+import { paintGateLabels, paintHouse, paintRoomNames } from './housePainter.js';
 import { paintNextSlide, paintSlideUnderway } from './nextBellArrow.js';
 import { paintCone } from './conePainter.js';
 import { paintGuard, paintGuardLight, paintGuardTags, paintThief, paintThiefTag } from './actorPainter.js';
@@ -33,6 +33,7 @@ export function paintHouseAlive(ctx, L, state, time) {
   paintSoundRings(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintRoomNames(ctx, L, state);
+  paintGateLabels(ctx, L, state);
 }
 
 export function paintHeistScene(ctx, L, state, time, view) {
@@ -51,8 +52,9 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   paintLastSeenMarkers(ctx, L, state);
-  // Room plates under the people, so a guard or the thief is never hidden by a name.
+  // Room plates and gate names under the people, so a guard or the thief is never hidden by a name.
   paintRoomNames(ctx, L, state);
+  paintGateLabels(ctx, L, state);
   for (const guard of state.guards) paintGuard(ctx, L, guard, time);
   paintThief(ctx, L, state, time);
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.

@@ -14,7 +14,7 @@ import { paintResultsCard } from '../ui/resultsCard.js';
 import { LEVELS } from '../levels/campaign.js';
 import { cloneHeistState } from '../heist/checkpoints.js';
 import { playLure } from './lureScene.js';
-import { playBellCover, runToBell } from './coverScene.js';
+import { playBellCover, playDuckCover, runToBell } from './coverScene.js';
 import { playAlarm, runFor } from './alarmScene.js';
 import { recordResult } from '../core/progressSave.js';
 import { createRng } from '../core/rng.js';
@@ -70,6 +70,10 @@ export async function stageShot(name, ctx, canvas) {
     runToBell(state, Number(params.get('bell') ?? 0), Number(params.get('lead') ?? 1.7));
     const toss = params.has('toss') ? nums('toss', '0,0') : null;
     state = playBellCover(state, { at: nums('at', '5,5'), toss, throwDelay: Number(params.get('delay') ?? 0.1), slideAt: Number(params.get('slide') ?? 0.5) }).state;
+  } else if (name === 'duck') {
+    // ?shot=duck&level=I-4&bell=2&lead=2.1&at=12,5&stand=1&slide=0.45
+    runToBell(state, Number(params.get('bell') ?? 0), Number(params.get('lead') ?? 2));
+    state = playDuckCover(state, { at: nums('at', '5,5'), standFor: Number(params.get('stand') ?? 1), slideAt: Number(params.get('slide') ?? 0.45) }).state;
   } else if (name === 'results') {
     // Real progress first (as on the campaign map), so the card's campaign strip shows heists won.
     for (let i = 0; i < Number(params.get('played') ?? 0); i += 1) {

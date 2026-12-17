@@ -2,7 +2,7 @@
 // at the bottom, the map of the house as large as the rest allows, and panels beside it that never
 // cover it.
 //   CLOSE view: the map fills everything left of one panel, and the camera follows the thief over a
-//   house drawn about three rooms across.
+//   house drawn about three rooms across; a small house that nearly fits is shown whole instead.
 //   HOUSE view: the whole house fits the map. A wide house has one panel on the right; a square house
 //   would leave bare floor on both sides, so its bell board and watch move to a panel on its left.
 
@@ -11,6 +11,7 @@ import { CLOSE_TILES_ACROSS } from './camera.js';
 export const TOP_BAR = 60;
 export const RULE_STRIP = 30;
 export const BOTTOM_BAR = 50;
+export const NARRATION_BAND = 40;
 
 function clamp(v, lo, hi) {
   return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
@@ -31,9 +32,19 @@ export function computeLayout(cw, ch, house, camera = null) {
   let oy = map.y + Math.floor((map.h - s * house.height) / 2);
   if (close) {
     s = Math.max(fit, Math.floor(map.w / CLOSE_TILES_ACROSS));
-    const pad = Math.round(s * 1.4);
-    ox = Math.round(clamp(map.x + map.w / 2 - camera.x * s, map.x + map.w - house.width * s - pad, map.x + pad));
-    oy = Math.round(clamp(map.y + map.h / 2 - camera.y * s, map.y + map.h - house.height * s - pad, map.y + pad));
+    const wide = house.width * s;
+    const tall = house.height * s;
+    if (wide <= map.w * 1.1 && tall <= map.h * 1.1) {
+      // A small house that nearly fits is shown whole and centred, with room round it for the gates
+      // and, along the bottom, for the narration line.
+      s = Math.min(s, Math.floor((map.h - 44 - NARRATION_BAND) / house.height), Math.floor((map.w - 70) / house.width));
+      ox = map.x + Math.floor((map.w - s * house.width) / 2);
+      oy = map.y + Math.floor((map.h - NARRATION_BAND - s * house.height) / 2);
+    } else {
+      const pad = Math.round(s * 1.4);
+      ox = Math.round(clamp(map.x + map.w / 2 - camera.x * s, map.x + map.w - wide - pad, map.x + pad));
+      oy = Math.round(clamp(map.y + map.h / 2 - camera.y * s, map.y + map.h - tall - pad, map.y + pad));
+    }
   }
   return {
     cw,

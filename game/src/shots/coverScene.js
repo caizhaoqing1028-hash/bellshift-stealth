@@ -49,3 +49,30 @@ export function playBellCover(base, { at, toss = null, throwDelay = 0.1, slideAt
   }
   return { state, seen };
 }
+
+/**
+ * The duck, the other cover moment: from a moment before a bell, the thief stands on house tile `at`
+ * in a guard's gaze for `standFor` seconds (he notices), then crouches behind the low furniture
+ * between them. The gaze stays on the spot and finds nothing (a NEAR MISS: ducked behind cover)
+ * while the bell slides a room. Waits until that slide is `slideAt` of the way.
+ */
+export function playDuckCover(base, { at, standFor = 1, slideAt = 0.45 }) {
+  const state = cloneHeistState(base, createRng(5));
+  const plan = planSlide(state.house, nextBellLetter(state.bell));
+  const seen = { near: null, alarm: false, caught: false, plan };
+  if (!plan) return { state, seen };
+  state.player.x = at[0] + 0.5;
+  state.player.y = at[1] + 0.5;
+  const stand = { ...CROUCH, sneak: false };
+  const start = state.time;
+  for (let i = 0; i < 900; i += 1) {
+    const intent = state.time - start < standFor ? stand : CROUCH;
+    for (const e of stepHeist(state, intent, STEP)) {
+      if (e.type === 'nearMiss') seen.near = e;
+      if (e.type === 'alarm') seen.alarm = true;
+      if (e.type === 'caught') seen.caught = true;
+    }
+    if (state.house.moving && state.house.moving.t >= slideAt) break;
+  }
+  return { state, seen };
+}

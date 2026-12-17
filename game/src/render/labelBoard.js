@@ -17,6 +17,22 @@ function hits(r) {
   return rects.some((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
 }
 
+/** Is this rectangle free of every label held so far? */
+export function labelFree(rect) {
+  return !hits(rect);
+}
+
+/** How much of this rectangle other labels already cover (0 when it is free). */
+export function labelOverlap(r) {
+  let area = 0;
+  for (const o of rects) {
+    const w = Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x);
+    const h = Math.min(r.y + r.h, o.y + o.h) - Math.max(r.y, o.y);
+    if (w > 0 && h > 0) area += w * h;
+  }
+  return area;
+}
+
 /** The nearest free place for a w x h label whose top-left would be (left, top); it is then held. */
 export function freeLabelSpot(left, top, w, h) {
   const step = h + 3;

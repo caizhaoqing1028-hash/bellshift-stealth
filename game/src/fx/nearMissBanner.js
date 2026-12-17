@@ -7,7 +7,7 @@ import { pill, FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 import { RULE_STRIP, TOP_BAR } from '../render/layout.js';
 import { NEAR_MISS_WORDS } from '../guards/suspicionAndAlarm.js';
 import { roomAtPoint } from '../world/slidingHouse.js';
-import { claimLabel } from '../render/labelBoard.js';
+import { claimLabel, labelFree, labelOverlap } from '../render/labelBoard.js';
 
 export const NEAR_MISS_SECONDS = 2.6;
 
@@ -115,28 +115,45 @@ export function paintNearMissMoment(ctx, L, state) {
   const words = NEAR_MISS_WORDS[nm.why] ?? NEAR_MISS_WORDS.sight;
   const big = Math.min(34, Math.max(18, Math.round(s * 1.15)));
   const small = Math.min(17, Math.max(12, Math.round(s * 0.62)));
-  const room = roomAtPoint(state.house, state.player.x, state.player.y);
-  const below = room && state.player.y - room.y < 5.6;
-  const top = below ? y + s * 1.45 + big : y - s * 1.35;
-  // The callout leans away from the guard who lost you, so his own tag stays readable.
+  // The callout leans away from the guard who lost you, so his own tag stays readable, and sits above
+  // you or below you, wherever no other label (a room plate, the slide's own words) already is.
   const guard = state.guards[nm.guard];
-  const align = guard && guard.x > state.player.x + 0.5 ? 'right' : guard && guard.x < state.player.x - 0.5 ? 'left' : 'center';
-  const ax = align === 'right' ? x + s * 0.9 : align === 'left' ? x - s * 0.9 : x;
+  const lean = guard && guard.x > state.player.x + 0.5 ? 'right' : guard && guard.x < state.player.x - 0.5 ? 'left' : 'center';
   const text = `YOU · ${words.callout(nm.name.toUpperCase())}`;
   ctx.font = `900 ${small}px ${FONT_SANS}`;
   const tw = ctx.measureText(text).width + 16;
-  const left = align === 'right' ? ax - tw : align === 'left' ? ax : ax - tw / 2;
-  const shift = Math.max(L.map.x + 4 - left, Math.min(0, L.map.x + L.map.w - 4 - (left + tw)));
-  const why = pill(ctx, text, ax + shift, top, `900 ${small}px ${FONT_SANS}`, '#fff7e0', 'rgba(150,50,6,0.95)', 8, 3, { align, claim: true });
+  ctx.font = `900 ${big}px ${FONT_SERIF}`;
+  const bigW = ctx.measureText('NEAR MISS!').width;
+  const blockW = Math.max(tw, bigW);
+  const ph = small + 6;
+  const bh = big * 1.1;
+  const blockH = bh + 2 + ph;
+  const room = roomAtPoint(state.house, state.player.x, state.player.y);
+  const preferBelow = room && state.player.y - room.y < 5.6;
+  const step = Math.max(24, s * 0.9);
+  const tops = { above: y - s * 0.95 - blockH, below: y + s * 0.95, above2: y - s * 0.95 - blockH - step, below2: y + s * 0.95 + step };
+  const rows = preferBelow ? ['below', 'above', 'below2', 'above2'] : ['above', 'below', 'above2', 'below2'];
+  const leans = [lean, ...['right', 'left', 'center'].filter((a) => a !== lean)];
+  const spot = (row, align) => {
+    const ax = align === 'right' ? x + s * 0.9 : align === 'left' ? x - s * 0.9 : x;
+    const left = align === 'right' ? ax - blockW : align === 'left' ? ax : ax - blockW / 2;
+    const shift = Math.max(L.map.x + 4 - left, Math.min(0, L.map.x + L.map.w - 4 - (left + blockW)));
+    return { row, align, ax: ax + shift, rect: { x: left + shift, y: tops[row], w: blockW, h: blockH } };
+  };
+  const tries = rows.flatMap((row) => leans.map((align) => spot(row, align)));
+  // The first free place in order of preference, else the one least covered by other labels.
+  const chosen = tries.find((t) => labelFree(t.rect)) ?? tries.reduce((best, t) => (labelOverlap(t.rect) < labelOverlap(best.rect) ? t : best));
+  const { align, ax } = chosen;
+  const shift = 0;
+  const blockTop = chosen.rect.y;
+  claimLabel(chosen.rect);
+  pill(ctx, text, ax + shift, blockTop + bh + 2 + ph / 2, `900 ${small}px ${FONT_SANS}`, '#fff7e0', 'rgba(150,50,6,0.95)', 8, 3, { align });
   ctx.font = `900 ${big}px ${FONT_SERIF}`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 5;
   ctx.strokeStyle = 'rgba(40,10,0,0.92)';
-  const ny = top - why.h / 2 - big * 0.62;
-  const bigW = ctx.measureText('NEAR MISS!').width;
-  const bigLeft = align === 'right' ? ax + shift - bigW : align === 'left' ? ax + shift : ax + shift - bigW / 2;
-  claimLabel({ x: bigLeft, y: ny - big * 0.55, w: bigW, h: big * 1.1 });
+  const ny = blockTop + bh / 2;
   ctx.strokeText('NEAR MISS!', ax + shift, ny);
   ctx.fillStyle = '#ffb23a';
   ctx.fillText('NEAR MISS!', ax + shift, ny);

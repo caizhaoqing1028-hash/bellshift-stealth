@@ -5,12 +5,12 @@
 import { ROOM } from '../world/furnitureCover.js';
 import { roomPicture } from './roomPainter.js';
 import { roomLight } from './lightPainter.js';
-import { paintGarden, paintGates, paintOuterWall } from './gardenAndGates.js';
+import { paintGarden, paintGateLabels, paintGates, paintOuterWall } from './gardenAndGates.js';
 import { paintShaft } from './clockworkShaft.js';
 import { paintBarredDoors } from './barredDoors.js';
 import { FONT_SANS, FONT_SERIF, pill } from './textStyle.js';
 
-export { FONT_SANS, FONT_SERIF, pill };
+export { FONT_SANS, FONT_SERIF, pill, paintGateLabels };
 
 function paintRoomBlock(ctx, L, state, room, lifted) {
   const s = L.s;

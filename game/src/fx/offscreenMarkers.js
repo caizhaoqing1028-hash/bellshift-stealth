@@ -3,11 +3,10 @@
 
 import { gateCentre } from '../world/tileGrid.js';
 import { pickupPosition } from '../items/treasureAndSilver.js';
-import { onMap } from '../render/layout.js';
+import { NARRATION_BAND, onMap } from '../render/layout.js';
 import { FONT_SANS } from '../render/textStyle.js';
 
 // The band along the bottom of the map holds the narration line; pointers stay above it.
-const NARRATION_BAND = 46;
 
 function edgePoint(L, x, y, inset) {
   const cx = L.map.x + L.map.w / 2;
