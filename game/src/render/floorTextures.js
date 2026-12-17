@@ -220,7 +220,7 @@ const PAINTERS = {
 // colour (half the contrast of a chequer) and dimmed to a cool night tone, under the warm guards,
 // cones and lamplight.
 const CALM = 0.42;
-const DIM = 'rgb(138,146,176)';
+const DIM = 'rgb(124,132,164)';
 
 function calmFloor(ctx, size) {
   const data = ctx.getImageData(0, 0, size, size).data;

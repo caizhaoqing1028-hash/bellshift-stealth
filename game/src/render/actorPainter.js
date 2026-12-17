@@ -158,7 +158,9 @@ export function paintGuardTags(ctx, L, guard, state = null) {
   }
   // While the alarm splash says it, the guard who raised it need not say it too.
   const splash = state && state.lastAlarm && state.lastAlarm.guard === guard.id && state.time - state.lastAlarm.t < 1.6;
-  if (guard.bark && !splash) {
+  // Nor need the guard who just lost you speak over the near-miss callout.
+  const losing = state && nearMissShowing(state) && state.lastNearMiss.guard === guard.id;
+  if (guard.bark && !splash && !losing) {
     const by = y - s * (icon ? 1.75 : 1.2);
     const font = `italic 600 ${Math.min(15, Math.max(10, Math.round(s * 0.52)))}px ${FONT_SANS}`;
     ctx.font = font;

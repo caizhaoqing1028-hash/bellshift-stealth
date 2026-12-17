@@ -23,6 +23,8 @@ const LEADS = (process.env.LEADS ?? '1.2,1.6,2.0,2.4,2.8,3.2').split(',').map(Nu
 const BELLS = Number(process.env.BELLS ?? 8);
 const STANDS = [0.6, 1.0, 1.4];
 const SLIDE = Number(process.env.SLIDE ?? 0.45);
+const SMALL_BONUS = Number(process.env.SMALL_BONUS ?? 2);
+const COMPANY = Number(process.env.COMPANY ?? 0);
 const levels = LEVELS.filter((l) => sizes.has(`${l.cols}x${l.rows}`));
 
 /** Floor tiles in a guard's gaze right now with low furniture just in front of them. */
@@ -69,8 +71,14 @@ for (const level of levels) {
           const wary = w.suspicion >= 45 ? 1 : 0;
           const riding = state.player.riding ? 2 : 0;
           const apart = Math.hypot(w.x - state.player.x, w.y - state.player.y);
-          const score = onHim + wary + riding + (small ? 2 : 0) + (apart >= 2.5 && apart <= 6 ? 1 : 0) - Math.abs(near.pct - 70) / 20;
-          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, score });
+          // Guards near enough to share the close view (about 16 x 11 tiles round the thief), and
+          // whether a room is sliding in that view.
+          const inView = (x, y) => Math.abs(x - state.player.x) < 15 && Math.abs(y - state.player.y) < 10.5;
+          const company = state.guards.filter((g) => inView(g.x, g.y)).length;
+          const slideRoom = state.house.moving ? state.house.rooms[state.house.moving.room] : null;
+          const slideInView = slideRoom && inView(slideRoom.x + 5, slideRoom.y + 5) ? 1 : 0;
+          const score = onHim + wary + riding + (small ? SMALL_BONUS : 0) + (apart >= 2.5 && apart <= 6 ? 1 : 0) + Math.min(3, company - 1) * COMPANY + slideInView - Math.abs(near.pct - 70) / 20;
+          found.push({ id: level.id, k, lead, at, standFor, guard: w.name, pct: near.pct, onHim: !!onHim, riding: !!riding, small, company, score });
         }
       }
     }
@@ -83,7 +91,7 @@ for (const f of found) {
   const n = perLevel.get(f.id) ?? 0;
   if (n >= 3) continue;
   perLevel.set(f.id, n + 1);
-  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · whole house ${f.small} · score ${f.score.toFixed(1)}`);
+  console.log(`?shot=duck&level=${f.id}&bell=${f.k}&lead=${f.lead}&at=${f.at}&stand=${f.standFor}&slide=${SLIDE}&routes=1  ${f.guard} ${f.pct}% · cone on you ${f.onHim} · riding ${f.riding} · guards in view ${f.company} · score ${f.score.toFixed(1)}`);
   if ([...perLevel.values()].reduce((a, b) => a + b, 0) >= top) break;
 }
 console.log(`${found.length} candidates`);

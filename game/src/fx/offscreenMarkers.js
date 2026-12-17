@@ -22,7 +22,8 @@ function edgePoint(L, x, y, inset) {
 }
 
 function marker(ctx, L, x, y, text, fg, bg) {
-  if (onMap(L, x, y, 12)) return;
+  // Only for what is truly out of view: a gate drawn at the very edge of the map needs no pointer.
+  if (onMap(L, x, y, -L.s)) return;
   const inset = 30;
   const p = edgePoint(L, x, y, inset);
   const dist = Math.round(Math.hypot(x - (L.map.x + L.map.w / 2 - L.ox) / L.s, y - (L.map.y + L.map.h / 2 - L.oy) / L.s));

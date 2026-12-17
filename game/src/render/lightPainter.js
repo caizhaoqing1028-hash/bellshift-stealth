@@ -6,7 +6,7 @@ import { ROOM } from '../world/furnitureCover.js';
 import { canvasOf } from './floorTextures.js';
 
 const cache = new Map();
-export const DUSK = 'rgba(8,12,44,0.62)';
+export const DUSK = 'rgba(6,10,34,0.7)';
 
 function poolPath(ctx, pool, s) {
   ctx.beginPath();
