@@ -1,4 +1,4 @@
-// Vision cones on screen, exactly the fan the guard's eyes cast: cool white while he walks his round,
+// Vision cones on screen, exactly the fan the guard's eyes cast: pale cyan while he walks his round,
 // orange when he is suspicious or searching, red when he has raised the alarm. Walls bite into them,
 // so the safe shadow behind a bookcase is plain to see, and the pockets behind low furniture where a
 // crouching thief stays hidden are cut out of them and shaded dark; a thin bright rim keeps the edge.
@@ -7,9 +7,9 @@ import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
 import { LOW_COVER_REACH, angleGap } from '../guards/visionCone.js';
 
-// Calm gazes are a cool white, so they never read as the warm lamplight they fall across.
+// Calm gazes are a pale cyan, so they never read as the warm lamplight they fall across.
 const COLORS = {
-  calm: [214, 236, 255],
+  calm: [150, 222, 255],
   wary: [255, 148, 36],
   alarm: [255, 56, 46],
 };
@@ -112,9 +112,9 @@ export function paintCone(ctx, L, guard, state = null) {
     c.save();
     c.translate(dx, dy);
     const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-    grad.addColorStop(0, `rgba(${r},${g},${b},${0.46 * hot})`);
-    grad.addColorStop(0.6, `rgba(${r},${g},${b},${0.32 * hot})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},${0.22 * hot})`);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${0.5 * hot})`);
+    grad.addColorStop(0.6, `rgba(${r},${g},${b},${0.28 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.14 * hot})`);
     c.fillStyle = grad;
     c.fill(path);
     if (pockets) {

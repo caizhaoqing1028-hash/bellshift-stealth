@@ -113,8 +113,8 @@ export function paintNearMissMoment(ctx, L, state) {
   const x = L.ox + state.player.x * s;
   const y = L.oy + state.player.y * s;
   const words = NEAR_MISS_WORDS[nm.why] ?? NEAR_MISS_WORDS.sight;
-  const big = Math.min(34, Math.max(18, Math.round(s * 1.15)));
-  const small = Math.min(17, Math.max(12, Math.round(s * 0.62)));
+  const big = Math.min(28, Math.max(18, Math.round(s * 0.95)));
+  const small = Math.min(15, Math.max(12, Math.round(s * 0.55)));
   // The callout leans away from the guard who lost you, so his own tag stays readable, and sits above
   // you or below you, wherever no other label (a room plate, the slide's own words) already is.
   const guard = state.guards[nm.guard];
@@ -141,8 +141,14 @@ export function paintNearMissMoment(ctx, L, state) {
     return { row, align, ax: ax + shift, rect: { x: left + shift, y: tops[row], w: blockW, h: blockH } };
   };
   const tries = rows.flatMap((row) => leans.map((align) => spot(row, align)));
+  // The proof of the near miss (the guard, his line to you and the cover between) stays in view: the
+  // callout keeps off the box from him to you when it can.
+  const keep = guard
+    ? { x: Math.min(x, L.ox + guard.x * s) - s * 0.5, y: Math.min(y, L.oy + guard.y * s) - s * 0.5, w: Math.abs(x - (L.ox + guard.x * s)) + s, h: Math.abs(y - (L.oy + guard.y * s)) + s }
+    : null;
+  const clearOfProof = (r) => !keep || r.x >= keep.x + keep.w || r.x + r.w <= keep.x || r.y >= keep.y + keep.h || r.y + r.h <= keep.y;
   // The first free place in order of preference, else the one least covered by other labels.
-  const chosen = tries.find((t) => labelFree(t.rect)) ?? tries.reduce((best, t) => (labelOverlap(t.rect) < labelOverlap(best.rect) ? t : best));
+  const chosen = tries.find((t) => labelFree(t.rect) && clearOfProof(t.rect)) ?? tries.find((t) => labelFree(t.rect)) ?? tries.reduce((best, t) => (labelOverlap(t.rect) < labelOverlap(best.rect) ? t : best));
   const { align, ax } = chosen;
   const shift = 0;
   const blockTop = chosen.rect.y;

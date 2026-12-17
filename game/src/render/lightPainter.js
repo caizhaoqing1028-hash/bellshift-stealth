@@ -41,12 +41,11 @@ export function roomLight(room, s) {
     poolPath(sc, lamp.pool, s);
     sc.clip();
     sc.globalCompositeOperation = 'destination-out';
-    // Lit out to the edge of "seen" (LIT_EDGE of the radius), then the dark comes back at once.
+    // A soft pool: full light at the lamp, easing off and gone a little past the edge of "seen".
     const cut = sc.createRadialGradient(cx, cy, 0, cx, cy, r);
     cut.addColorStop(0, 'rgba(0,0,0,1)');
-    cut.addColorStop(LIT_EDGE - 0.08, 'rgba(0,0,0,0.94)');
-    cut.addColorStop(LIT_EDGE - 0.01, 'rgba(0,0,0,0.88)');
-    cut.addColorStop(LIT_EDGE + 0.03, 'rgba(0,0,0,0.2)');
+    cut.addColorStop(0.55, 'rgba(0,0,0,0.9)');
+    cut.addColorStop(LIT_EDGE, 'rgba(0,0,0,0.5)');
     cut.addColorStop(1, 'rgba(0,0,0,0)');
     sc.fillStyle = cut;
     sc.fillRect(cx - r, cy - r, r * 2, r * 2);
@@ -55,25 +54,20 @@ export function roomLight(room, s) {
     poolPath(gc, lamp.pool, s);
     gc.clip();
     const glow = gc.createRadialGradient(cx, cy, 0, cx, cy, r);
-    glow.addColorStop(0, 'rgba(255,218,150,0.82)');
-    glow.addColorStop(0.55, 'rgba(255,192,112,0.4)');
-    glow.addColorStop(LIT_EDGE - 0.01, 'rgba(255,186,106,0.28)');
-    glow.addColorStop(LIT_EDGE + 0.03, 'rgba(255,180,100,0.03)');
+    glow.addColorStop(0, 'rgba(255,218,150,0.8)');
+    glow.addColorStop(0.45, 'rgba(255,192,112,0.36)');
+    glow.addColorStop(LIT_EDGE, 'rgba(255,184,104,0.1)');
     glow.addColorStop(1, 'rgba(255,180,100,0)');
     gc.fillStyle = glow;
     gc.fillRect(cx - r, cy - r, r * 2, r * 2);
     gc.restore();
-    // The edge of "seen": a thin warm line where the lamp's light stops counting, inside the pool's
-    // own shape (furniture still throws its shadow across it).
-    gc.save();
-    poolPath(gc, lamp.pool, s);
-    gc.clip();
-    gc.beginPath();
-    gc.arc(cx, cy, r * LIT_EDGE, 0, Math.PI * 2);
-    gc.strokeStyle = 'rgba(255,214,140,0.45)';
-    gc.lineWidth = Math.max(1.5, s * 0.07);
-    gc.stroke();
-    gc.restore();
+    // The lamp itself burns: a bright core, so a pool reads as light from a lamp, not a gold carpet.
+    const core = gc.createRadialGradient(cx, cy, 0, cx, cy, s * 0.75);
+    core.addColorStop(0, 'rgba(255,248,220,0.95)');
+    core.addColorStop(0.35, 'rgba(255,226,160,0.6)');
+    core.addColorStop(1, 'rgba(255,200,120,0)');
+    gc.fillStyle = core;
+    gc.fillRect(cx - s, cy - s, s * 2, s * 2);
   }
   const baked = { shade: shadeCanvas, glow: glowCanvas };
   cache.set(key, baked);
