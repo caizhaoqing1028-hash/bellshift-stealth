@@ -18,7 +18,7 @@ const ENTRIES = [
 function icon(ctx, kind, x, y) {
   ctx.save();
   if (kind === 'cone' || kind === 'conewary') {
-    const fans = kind === 'cone' ? ['255,226,120'] : ['255,138,36', '255,52,44'];
+    const fans = kind === 'cone' ? ['214,236,255'] : ['255,148,36', '255,56,46'];
     // Drawn as on the map: a beam bright at the eyes and fading out, with a thin rim.
     fans.forEach((rgb, i) => {
       const ox = fans.length === 1 ? 0 : i === 0 ? -4 : 4;

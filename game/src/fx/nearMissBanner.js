@@ -82,7 +82,7 @@ function paintEdgeFlash(ctx, L, rgb, strength) {
   if (strength <= 0) return;
   const cx = L.map.x + L.map.w / 2;
   const cy = L.map.y + L.map.h / 2;
-  const g = ctx.createRadialGradient(cx, cy, Math.min(L.map.w, L.map.h) * 0.45, cx, cy, Math.max(L.map.w, L.map.h) * 0.72);
+  const g = ctx.createRadialGradient(cx, cy, Math.min(L.map.w, L.map.h) * 0.55, cx, cy, Math.max(L.map.w, L.map.h) * 0.72);
   g.addColorStop(0, `rgba(${rgb},0)`);
   g.addColorStop(1, `rgba(${rgb},${strength})`);
   ctx.fillStyle = g;
@@ -102,7 +102,7 @@ export function paintNearMissMoment(ctx, L, state) {
   const alarm = state.lastAlarm;
   if (alarm) {
     const age = state.time - alarm.t;
-    if (age >= 0 && age < 2.2) paintEdgeFlash(ctx, L, '255,30,20', 0.3 * Math.max(0, 1 - age / 2.2));
+    if (age >= 0 && age < 2.2) paintEdgeFlash(ctx, L, '255,30,20', 0.18 * Math.max(0, 1 - age / 2.2));
   }
   if (!nearMissShowing(state)) return;
   const nm = state.lastNearMiss;

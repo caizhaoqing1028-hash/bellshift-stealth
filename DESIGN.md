@@ -21,15 +21,15 @@ wait for the room you need to arrive, or pull a bell-rope to ring the next slide
 ## Readable at a glance
 - Floors are calmed (pattern contrast halved) so guards, cones and lamplight stand out on them, and
   each room's floor takes the hue of its own colour (the Music Room plum, the Scullery brick, the Map
-  Room slate), so the tiles of the puzzle tell apart at a glance; the night over them is a light veil,
-  not a black-out.
+  Room slate), so the tiles of the puzzle tell apart at a glance under the night.
 - The frame around the house (bars, panels, cards) is dark ink with brass trim, so the warm lamplight
   and the mint cover on the map are the brightest things on screen.
 - Everything that keeps you out of sight wears mint: a rim on low furniture you can sneak behind, a
   rim and an [E] badge on the wardrobes, clocks and curtains you can hide in.
-- Cones are beams of light, bright at the guard's eyes and fading out toward the end of his sight:
-  gold while he walks his round, orange when he is wary, red at the alarm. Low furniture throws a dark
-  notch into a beam, the shadow a crouching thief hides in.
+- Cones are see-through fans with a sharp rim, the arc at the end of the guard's sight drawn too:
+  cool white while he walks his round (never mistaken for the warm lamplight), orange when he is wary,
+  red at the alarm. Low furniture throws a dark notch into a fan, the shadow a crouching thief hides in.
+- The house alert lights only the step the house is at now; the steps already passed keep a rim.
 - Every room has a lamp or at least a wall sconce. A pool is lit right out to the edge of "seen" and
   ends there with a thin warm line, so where you would be seen and where the dark keeps you is drawn
   on the floor, not just told in the key.

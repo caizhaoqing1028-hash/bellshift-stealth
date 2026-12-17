@@ -1,4 +1,4 @@
-// Vision cones on screen, exactly the fan the guard's eyes cast: gold while he walks his round,
+// Vision cones on screen, exactly the fan the guard's eyes cast: cool white while he walks his round,
 // orange when he is suspicious or searching, red when he has raised the alarm. Walls bite into them,
 // so the safe shadow behind a bookcase is plain to see, and the pockets behind low furniture where a
 // crouching thief stays hidden are cut out of them and shaded dark; a thin bright rim keeps the edge.
@@ -7,10 +7,11 @@ import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
 import { LOW_COVER_REACH, angleGap } from '../guards/visionCone.js';
 
+// Calm gazes are a cool white, so they never read as the warm lamplight they fall across.
 const COLORS = {
-  calm: [255, 214, 64],
-  wary: [255, 132, 28],
-  alarm: [255, 52, 44],
+  calm: [214, 236, 255],
+  wary: [255, 148, 36],
+  alarm: [255, 56, 46],
 };
 
 export function coneColor(guard) {
@@ -106,16 +107,14 @@ export function paintCone(ctx, L, guard, state = null) {
   const bw = Math.ceil(Math.max(...xs)) - bx + 4;
   const bh = Math.ceil(Math.max(...ys)) - by + 4;
   const pockets = state && typeof document !== 'undefined' ? coverPockets(L, guard, state) : null;
-  // A beam of light, not a painted shape: bright at his eyes and fading with distance, laid on with
-  // 'screen' so it lightens the floor it falls on.
+  // A see-through fan, a little stronger at his eyes, still plain at the end of his sight.
   const fillOn = (c, dx, dy) => {
     c.save();
     c.translate(dx, dy);
     const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-    grad.addColorStop(0, `rgba(${r},${g},${b},${0.85 * hot})`);
-    grad.addColorStop(0.5, `rgba(${r},${g},${b},${0.52 * hot})`);
-    grad.addColorStop(0.85, `rgba(${r},${g},${b},${0.26 * hot})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},${0.04 * hot})`);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${0.46 * hot})`);
+    grad.addColorStop(0.6, `rgba(${r},${g},${b},${0.32 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.22 * hot})`);
     c.fillStyle = grad;
     c.fill(path);
     if (pockets) {
@@ -126,7 +125,6 @@ export function paintCone(ctx, L, guard, state = null) {
     c.restore();
   };
   ctx.save();
-  ctx.globalCompositeOperation = 'screen';
   if (pockets && bw > 0 && bh > 0) {
     const sc = scratchCanvas(bw, bh);
     const sctx = sc.getContext('2d');
@@ -145,20 +143,13 @@ export function paintCone(ctx, L, guard, state = null) {
     ctx.fill(pockets);
     ctx.restore();
   }
-  // A thin bright edge over a faint dark one, so the edge of the gaze reads on any floor, lit or
-  // dark; both fade out toward the end of his sight, where the beam itself dies away.
-  const fading = (rgb, a) => {
-    const e = ctx.createRadialGradient(gx, gy, 0, gx, gy, cone.range * s);
-    e.addColorStop(0, `rgba(${rgb},${a})`);
-    e.addColorStop(0.72, `rgba(${rgb},${a})`);
-    e.addColorStop(1, `rgba(${rgb},0)`);
-    return e;
-  };
-  ctx.strokeStyle = fading('0,0,0', 0.38);
-  ctx.lineWidth = Math.max(3, s * 0.13);
+  // A thin sharp edge over a faint dark one, all the way round, the arc at the end of his sight
+  // included: how far he sees reads on any floor, lit or dark.
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = Math.max(3, s * 0.12);
   ctx.stroke(path);
-  const pale = (c) => Math.round(c + (255 - c) * 0.2);
-  ctx.strokeStyle = fading(`${pale(r)},${pale(g)},${pale(b)}`, 0.95);
-  ctx.lineWidth = Math.max(2, s * 0.08);
+  const pale = (c) => Math.round(c + (255 - c) * 0.1);
+  ctx.strokeStyle = `rgba(${pale(r)},${pale(g)},${pale(b)},0.95)`;
+  ctx.lineWidth = Math.max(1.8, s * 0.07);
   ctx.stroke(path);
 }

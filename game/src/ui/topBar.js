@@ -57,14 +57,20 @@ export function paintTopBar(ctx, L, state, time) {
   ctx.fillText('HOUSE ALERT', meterX, 15);
   for (let i = 0; i < 4; i += 1) {
     const x = meterX + i * (segW + 4);
-    const on = state.alert >= i;
+    // Only the house's mood right now is lit; the steps already passed stay faintly coloured.
     const current = state.alert === i;
-    ctx.fillStyle = on ? ALERT_COLORS[i] : 'rgba(255,255,255,0.08)';
+    const passed = state.alert > i;
+    ctx.fillStyle = current ? ALERT_COLORS[i] : 'rgba(255,255,255,0.08)';
     if (current && i >= 2) ctx.fillStyle = (Math.sin(time * 10) > 0) ? ALERT_COLORS[i] : '#7a2a14';
     ctx.beginPath();
     ctx.roundRect(x, 24, segW, 26, 5);
     ctx.fill();
-    ctx.fillStyle = on ? '#1a0d05' : 'rgba(255,255,255,0.35)';
+    if (passed) {
+      ctx.strokeStyle = ALERT_COLORS[i];
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.fillStyle = current ? '#1a0d05' : passed ? ALERT_COLORS[i] : 'rgba(255,255,255,0.35)';
     ctx.font = `800 ${current ? 11 : 10}px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     ctx.fillText(ALERT_NAMES[i], x + segW / 2, 38);
