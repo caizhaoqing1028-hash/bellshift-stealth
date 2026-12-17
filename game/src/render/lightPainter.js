@@ -6,7 +6,7 @@ import { ROOM } from '../world/furnitureCover.js';
 import { canvasOf } from './floorTextures.js';
 
 const cache = new Map();
-export const DUSK = 'rgba(10,16,52,0.5)';
+export const DUSK = 'rgba(8,12,44,0.62)';
 
 function poolPath(ctx, pool, s) {
   ctx.beginPath();
@@ -56,12 +56,12 @@ export function roomLight(room, s) {
     gc.fillStyle = glow;
     gc.fillRect(cx - r, cy - r, r * 2, r * 2);
     gc.restore();
-    // The lit edge, drawn as a soft rim so the boundary of "seen" is easy to read.
+    // The lit edge, a soft warm rim (no hard line) so the boundary of "seen" reads without competing
+    // with the guards' cones.
     gc.save();
     poolPath(gc, lamp.pool, s);
-    gc.strokeStyle = 'rgba(255,220,150,0.4)';
-    gc.lineWidth = Math.max(1.2, s * 0.08);
-    gc.setLineDash([s * 0.25, s * 0.2]);
+    gc.strokeStyle = 'rgba(255,205,130,0.16)';
+    gc.lineWidth = Math.max(3, s * 0.3);
     gc.stroke();
     gc.restore();
   }

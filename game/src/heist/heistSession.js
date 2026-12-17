@@ -240,6 +240,8 @@ function handleEvents(state) {
       state.statusTimer = 1.9;
       state.stats.caught += 1;
       state.caughtBy = state.guards[e.guard].name;
+    } else if (e.type === 'hide') {
+      state.lastHide = { t: state.time, prop: e.prop };
     } else if (e.type === 'treasure') {
       saveCheckpoint(state);
       banner(state, `${e.name.toUpperCase()} TAKEN`, 'good', 'Checkpoint saved · now reach the exit gate');

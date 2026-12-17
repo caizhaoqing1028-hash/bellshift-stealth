@@ -1,5 +1,5 @@
-// What the close view leaves off the map is still pointed at: the treasure until it is taken, then
-// the exit gate, each as a pill pinned to the map's edge with an arrow toward it and how far it is.
+// What the close view leaves off the map is still pointed at: the treasure until it is taken, and the
+// exit gate, each as a pill pinned to the map's edge with an arrow toward it and how far it is.
 
 import { gateCentre } from '../world/tileGrid.js';
 import { pickupPosition } from '../items/treasureAndSilver.js';
@@ -63,8 +63,7 @@ export function paintOffscreenMarkers(ctx, L, state) {
   if (!state.player.hasTreasure && state.treasure) {
     const p = pickupPosition(state, state.treasure);
     if (p) marker(ctx, L, p.x, p.y, state.level.treasure.name.replace(/^the /i, '').toUpperCase(), '#2a1a05', 'rgba(255,214,110,0.95)');
-  } else {
-    const exit = gateCentre(state.house, state.gates[1]);
-    marker(ctx, L, exit.x, exit.y, 'EXIT', '#04221a', 'rgba(127,255,212,0.95)');
   }
+  const exit = gateCentre(state.house, state.gates[1]);
+  marker(ctx, L, exit.x, exit.y, state.player.hasTreasure ? 'EXIT' : 'EXIT · LOCKED', '#04221a', 'rgba(127,255,212,0.95)');
 }

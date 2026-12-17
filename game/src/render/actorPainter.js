@@ -6,6 +6,7 @@ import { paintLantern } from './lightPainter.js';
 import { pill, FONT_SANS } from './housePainter.js';
 import { isLit } from '../world/lightAndShadow.js';
 import { nearMissShowing } from '../fx/nearMissBanner.js';
+import { hiddenFlashShowing } from '../fx/interactPrompts.js';
 import { claimLabel } from './labelBoard.js';
 
 function suspicionColor(pct) {
@@ -229,7 +230,7 @@ export function paintThief(ctx, L, state, time) {
 }
 
 export function paintThiefTag(ctx, L, state) {
-  if (nearMissShowing(state)) return;
+  if (nearMissShowing(state) || hiddenFlashShowing(state)) return;
   const thief = state.player;
   const s = L.s;
   const x = L.ox + thief.x * s;

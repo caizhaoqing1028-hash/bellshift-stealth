@@ -14,6 +14,7 @@ import { paintSoundRings } from '../fx/soundRings.js';
 import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
 import { clearLabelBoard } from './labelBoard.js';
 import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
+import { paintHiddenFlash, paintInteractPrompts } from '../fx/interactPrompts.js';
 import { paintBanners, paintNearMissMoment, paintOpeningTip, paintRuleRibbon } from '../fx/nearMissBanner.js';
 import { tipFor } from '../levels/heistTips.js';
 import { paintTopBar } from '../ui/topBar.js';
@@ -55,15 +56,17 @@ export function paintHeistScene(ctx, L, state, time, view) {
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintRoomNames(ctx, L, state);
   paintNearMissMoment(ctx, L, state);
+  paintHiddenFlash(ctx, L, state);
   paintThiefTag(ctx, L, state);
   for (const guard of state.guards) paintGuardTags(ctx, L, guard, state);
   paintLastSeenLabels(ctx, L, state);
+  paintInteractPrompts(ctx, L, state);
   paintOffscreenMarkers(ctx, L, state);
-  paintRuleRibbon(ctx, L);
   paintBanners(ctx, L, state);
   paintOpeningTip(ctx, L, state, tipFor(state.level));
   ctx.restore();
   paintTopBar(ctx, L, state, time);
+  paintRuleRibbon(ctx, L);
   paintSidePanel(ctx, L, state, time);
   paintControlsBar(ctx, L, state);
 }

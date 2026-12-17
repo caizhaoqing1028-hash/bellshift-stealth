@@ -5,7 +5,7 @@
 import { createHeist, stepHeist, IDLE_INTENT } from '../heist/heistSession.js';
 import { LEVEL_BY_ID } from '../levels/campaign.js';
 import { computeLayout } from '../render/layout.js';
-import { cameraAt } from '../render/camera.js';
+import { cameraAt, cameraFocus } from '../render/camera.js';
 import { paintHeistScene } from '../render/heistScene.js';
 import { autopilotIntent, createAutopilot } from './autopilot.js';
 import { paintCampaignMap } from '../ui/campaignMap.js';
@@ -93,7 +93,8 @@ export async function stageShot(name, ctx, canvas) {
     playForward(state, Number(params.get('t') ?? 6));
   }
   // The camera of the game: close on the thief (as play shows it), or the whole house with &zoom=house.
-  const camera = params.get('zoom') === 'house' || state.status === 'escaped' ? null : cameraAt(state.player.x, state.player.y);
+  const focus = cameraFocus(state);
+  const camera = params.get('zoom') === 'house' || state.status === 'escaped' ? null : cameraAt(focus.x, focus.y);
   const L = computeLayout(w, h, state.house, camera);
   const view = { routes: params.has('routes') };
   await paintTwice(() => {

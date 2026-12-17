@@ -1,7 +1,10 @@
-// The camera over the house. CLOSE, the usual view, follows the thief with about three rooms
-// across the map, so guards, cones and cover are big enough to read at a glance; HOUSE shows the whole puzzle
-// at once, to plan the bells. Z switches between them, and the bell board's miniature always shows
-// the whole house.
+// The camera over the house. CLOSE, the usual view, follows the thief with about three rooms across
+// the map, leaning toward where you are headed (the treasure, then the exit), so guards, cones and
+// cover are big enough to read at a glance; HOUSE shows the whole puzzle at once, to plan the bells.
+// Z switches between them, and the bell board's miniature always shows the whole house.
+
+import { pickupPosition } from '../items/treasureAndSilver.js';
+import { gateCentre } from '../world/tileGrid.js';
 
 export const CLOSE_TILES_ACROSS = 32;
 
@@ -9,10 +12,23 @@ export function createCamera(zoom = 'close') {
   return { zoom, x: null, y: null };
 }
 
-/** Ease the camera toward the thief; the first frame snaps to him. */
+const LEAN = 0.35;
+
+/** Where the camera looks: at the thief, leaning a third of the way toward the treasure (then the exit). */
+export function cameraFocus(state) {
+  const thief = state.player;
+  let goal = null;
+  if (!thief.hasTreasure && state.treasure) goal = pickupPosition(state, state.treasure);
+  else if (state.gates) goal = gateCentre(state.house, state.gates[1]);
+  if (!goal) return { x: thief.x, y: thief.y };
+  return { x: thief.x + (goal.x - thief.x) * LEAN, y: thief.y + (goal.y - thief.y) * LEAN };
+}
+
+/** Ease the camera toward its focus; the first frame snaps to it. */
 export function followThief(camera, state, dt) {
-  const tx = state.player.x;
-  const ty = state.player.y;
+  const focus = cameraFocus(state);
+  const tx = focus.x;
+  const ty = focus.y;
   if (camera.x === null || camera.y === null) {
     camera.x = tx;
     camera.y = ty;

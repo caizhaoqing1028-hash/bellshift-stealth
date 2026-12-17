@@ -4,6 +4,7 @@
 // flashes it red and its banner opens huge.
 
 import { pill, FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
+import { RULE_STRIP, TOP_BAR } from '../render/layout.js';
 import { NEAR_MISS_WORDS } from '../guards/suspicionAndAlarm.js';
 import { roomAtPoint } from '../world/slidingHouse.js';
 import { claimLabel } from '../render/labelBoard.js';
@@ -18,32 +19,32 @@ const KIND = {
   info: { bg: 'rgba(30,36,60,0.92)', fg: '#e8ecff', size: 0.95 },
 };
 
-/** The one rule of the game, always across the top of the house (on two lines over a narrow map). */
+/** The one rule of the game, always on screen in its own strip under the top bar. */
 export function paintRuleRibbon(ctx, L) {
-  const two = L.ribbonLines === 2;
-  const lines = two
-    ? ['EVERY BELL, ONE ROOM SLIDES INTO THE SHAFT,', 'WITH ITS GUARDS, ITS COVER AND YOU']
-    : ['EVERY BELL, ONE ROOM SLIDES INTO THE SHAFT, WITH ITS GUARDS, ITS COVER AND YOU'];
-  const size = two ? Math.max(13, Math.min(18, Math.floor(L.map.w / 36))) : Math.max(12, Math.min(17, Math.floor(L.map.w / 58)));
+  const y = TOP_BAR;
+  const g = ctx.createLinearGradient(0, y, 0, y + RULE_STRIP);
+  g.addColorStop(0, '#2a1d10');
+  g.addColorStop(1, '#1d140c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, y, L.cw, RULE_STRIP);
+  ctx.fillStyle = 'rgba(201,162,76,0.55)';
+  ctx.fillRect(0, y + RULE_STRIP - 1, L.cw, 1);
+  const text = 'EVERY BELL, ONE ROOM SLIDES INTO THE SHAFT, WITH ITS GUARDS, ITS COVER AND YOU';
+  let size = 17;
   ctx.font = `800 ${size}px ${FONT_SERIF}`;
-  const w = Math.max(...lines.map((t) => ctx.measureText(t).width)) + 28;
-  const lineH = size + 4;
-  const h = lineH * lines.length + 8;
-  const x = L.map.x + L.map.w / 2;
-  const top = L.map.y + 4;
-  ctx.fillStyle = 'rgba(30,20,10,0.9)';
-  ctx.beginPath();
-  ctx.roundRect(x - w / 2, top, w, h, 12);
-  ctx.fill();
+  while (size > 12 && ctx.measureText(text).width > L.cw - 40) {
+    size -= 1;
+    ctx.font = `800 ${size}px ${FONT_SERIF}`;
+  }
   ctx.fillStyle = '#ffe3a0';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  lines.forEach((t, i) => ctx.fillText(t, x, top + 4 + lineH * (i + 0.5) + 0.5));
+  ctx.fillText(text, L.cw / 2, y + RULE_STRIP / 2 + 1);
 }
 
 /** Where the banner stack starts: just under the rule ribbon. */
 function bannerTop(L) {
-  return L.map.y + (L.ribbonLines === 2 ? 76 : 58);
+  return L.map.y + 26;
 }
 
 const SPLASH_SECONDS = 1.6;
