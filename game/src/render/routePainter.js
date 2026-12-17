@@ -30,12 +30,20 @@ export function paintPatrolRoutes(ctx, L, state, bright) {
       ctx.setLineDash([]);
       continue;
     }
+    // A dark bed under the dashes, so a round reads on lit floor and dark alike.
+    const trace = () => {
+      ctx.beginPath();
+      points.forEach((p, i) => (i === 0 ? ctx.moveTo(L.ox + p.x * s, L.oy + p.y * s) : ctx.lineTo(L.ox + p.x * s, L.oy + p.y * s)));
+      ctx.closePath();
+    };
+    ctx.strokeStyle = 'rgba(10,8,16,0.45)';
+    ctx.lineWidth = Math.max(3, s * 0.2);
+    trace();
+    ctx.stroke();
     ctx.strokeStyle = rgba(color, alpha);
-    ctx.lineWidth = Math.max(1.5, s * 0.09);
-    ctx.setLineDash([s * 0.16, s * 0.16]);
-    ctx.beginPath();
-    points.forEach((p, i) => (i === 0 ? ctx.moveTo(L.ox + p.x * s, L.oy + p.y * s) : ctx.lineTo(L.ox + p.x * s, L.oy + p.y * s)));
-    ctx.closePath();
+    ctx.lineWidth = Math.max(2, s * 0.11);
+    ctx.setLineDash([s * 0.24, s * 0.16]);
+    trace();
     ctx.stroke();
     ctx.setLineDash([]);
     points.forEach((p, i) => {
@@ -45,22 +53,22 @@ export function paintPatrolRoutes(ctx, L, state, bright) {
       const a = Math.atan2(next.y - p.y, next.x - p.x);
       ctx.fillStyle = rgba(color, alpha);
       ctx.beginPath();
-      ctx.moveTo(L.ox + mx * s + Math.cos(a) * s * 0.28, L.oy + my * s + Math.sin(a) * s * 0.28);
-      ctx.lineTo(L.ox + mx * s + Math.cos(a + 2.5) * s * 0.24, L.oy + my * s + Math.sin(a + 2.5) * s * 0.24);
-      ctx.lineTo(L.ox + mx * s + Math.cos(a - 2.5) * s * 0.24, L.oy + my * s + Math.sin(a - 2.5) * s * 0.24);
+      ctx.moveTo(L.ox + mx * s + Math.cos(a) * s * 0.38, L.oy + my * s + Math.sin(a) * s * 0.38);
+      ctx.lineTo(L.ox + mx * s + Math.cos(a + 2.5) * s * 0.32, L.oy + my * s + Math.sin(a + 2.5) * s * 0.32);
+      ctx.lineTo(L.ox + mx * s + Math.cos(a - 2.5) * s * 0.32, L.oy + my * s + Math.sin(a - 2.5) * s * 0.32);
       ctx.closePath();
       ctx.fill();
       const px = L.ox + p.x * s;
       const py = L.oy + p.y * s;
       ctx.fillStyle = 'rgba(15,12,20,0.85)';
       ctx.beginPath();
-      ctx.arc(px, py, s * 0.3, 0, Math.PI * 2);
+      ctx.arc(px, py, s * 0.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = rgba(color, alpha);
-      ctx.lineWidth = Math.max(1, s * 0.07);
+      ctx.lineWidth = Math.max(1.5, s * 0.09);
       ctx.stroke();
       ctx.fillStyle = '#fff';
-      ctx.font = `700 ${Math.max(8, Math.round(s * 0.38))}px ${FONT_SANS}`;
+      ctx.font = `800 ${Math.max(9, Math.round(s * 0.5))}px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), px, py + 0.5);

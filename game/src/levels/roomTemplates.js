@@ -6,7 +6,7 @@
 //   B  bookcase       P  pillar             X  cabinet            Y  statue      N  gear      Q  telescope
 //   W  wardrobe       G  long-case clock    U  curtain   (tall; step inside to hide)
 //   T  table          S  sofa / pew         C  crate     H  planter     A  piano     D  desk
-//   O  bed            F  fountain           V  barrel    L  lamp   (low: sneak behind them)
+//   O  bed            F  fountain           V  barrel    L  lamp   l  wall sconce (low: sneak behind them)
 //   K  treasure spot  $  silver to pocket   m  marbles   R  bell-rope
 //
 // Posts are patrol routes in the same 0..7 interior coordinates: a path the guard walks round and
@@ -111,7 +111,7 @@ export const ROOM_TEMPLATES = [
       '..~~~~..',
       '........',
       '........',
-      '..~~~~..',
+      'l.~~~~..',
       '$.......',
       'Y.Y..Y.Y',
     ],
@@ -164,7 +164,7 @@ export const ROOM_TEMPLATES = [
     id: 'maproom', name: 'Map Room', floor: 'parquet', doors: 'NESW', accent: '#7fb3d5',
     map: [
       'X......X',
-      '..TTTT..',
+      'l.TTTT..',
       '..TTTT..',
       '........',
       '.H....H.',
@@ -193,7 +193,7 @@ export const ROOM_TEMPLATES = [
     map: [
       'B.B..B.B',
       'B.B..B.B',
-      'B.B..B.B',
+      'B.B.lB.B',
       '........',
       '.......$',
       'B.B..B.B',
@@ -248,7 +248,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'orangery', name: 'Orangery', floor: 'terracotta', doors: 'NESW', accent: '#f0a040',
     map: [
-      'H.H..H.H',
+      'HlH..H.H',
       'R.......',
       '.HH..HH.',
       '........',
@@ -268,7 +268,7 @@ export const ROOM_TEMPLATES = [
       '........',
       '........',
       '..H..H..',
-      'H.....mH',
+      'Hl....mH',
       'HH....HH',
     ],
     posts: { loop: { path: [[1, 2], [6, 2], [6, 5], [1, 5]] }, across: { path: ACROSS }, watch: { path: [[3, 1]], sweep: [30, 150] } },
@@ -277,7 +277,7 @@ export const ROOM_TEMPLATES = [
     id: 'fernery', name: 'Fernery', floor: 'moss', doors: 'NES', accent: '#5fbf7f',
     map: [
       'HH.....H',
-      '...HH...',
+      '.l.HH...',
       '.H...H..',
       '........',
       '..HH..H.',
@@ -290,7 +290,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'aviary', name: 'Aviary', floor: 'flagstone', doors: 'NESW', accent: '#9fd0e0',
     map: [
-      'X.X..X.X',
+      'XlX..X.X',
       '........',
       'R.......',
       '.X.FF.X.',
@@ -305,7 +305,7 @@ export const ROOM_TEMPLATES = [
     id: 'kennels', name: 'Kennels', floor: 'flagstone', doors: 'NESW', accent: '#c9a27a',
     map: [
       'VV....VV',
-      '........',
+      'l.......',
       '.C....C.',
       '........',
       '........',
@@ -319,7 +319,7 @@ export const ROOM_TEMPLATES = [
     id: 'potting', name: 'Potting Shed', floor: 'terracotta', doors: 'NSW', accent: '#d9a066',
     map: [
       'CC....VV',
-      '..T.....',
+      '.lT.....',
       '..T..H..',
       '........',
       '.....H..',
@@ -348,7 +348,7 @@ export const ROOM_TEMPLATES = [
     id: 'clockroom', name: 'Clock Room', floor: 'brass', doors: 'NESW', accent: '#e8b84a',
     map: [
       'G......G',
-      '..N..N..',
+      '..N..N.l',
       'R.......',
       '...NN...',
       '...NN...',
@@ -361,7 +361,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'cellar', name: 'Wine Cellar', floor: 'flagstone', doors: 'NESW', accent: '#b0607a',
     map: [
-      'VV....VV',
+      'VVl...VV',
       '........',
       '.VV..VV.',
       '.VV..VV.',
@@ -375,7 +375,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'boiler', name: 'Boiler Room', floor: 'brass', doors: 'NESW', accent: '#e0703a',
     map: [
-      'X......X',
+      'Xl.....X',
       '.CC..CC.',
       '.......R',
       '...XX...',
@@ -391,7 +391,7 @@ export const ROOM_TEMPLATES = [
     map: [
       'X.X..X.X',
       '........',
-      '.C....C.',
+      '.Cl...C.',
       '...K....',
       '........',
       '.C....C.',
@@ -403,7 +403,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'servants', name: "Servants' Hall", floor: 'terracotta', doors: 'NESW', accent: '#c2895c',
     map: [
-      'TT....TT',
+      'TTl...TT',
       '........',
       '..TTTT..',
       '........',
@@ -418,7 +418,7 @@ export const ROOM_TEMPLATES = [
     id: 'laundry', name: 'Laundry', floor: 'delft', doors: 'NESW', accent: '#8ab4e8',
     map: [
       'UU....UU',
-      '........',
+      '.l......',
       '.U....U.',
       '........',
       '........',
@@ -431,7 +431,7 @@ export const ROOM_TEMPLATES = [
   {
     id: 'gearwell', name: 'Gear Well', floor: 'brass', doors: 'NESW', accent: '#d9a441',
     map: [
-      'N......N',
+      'N.l....N',
       '.R......',
       '..N..N..',
       '........',

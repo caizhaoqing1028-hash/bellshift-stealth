@@ -114,7 +114,8 @@ export function paintCone(ctx, L, guard, state = null) {
     const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
     grad.addColorStop(0, `rgba(${r},${g},${b},${0.85 * hot})`);
     grad.addColorStop(0.5, `rgba(${r},${g},${b},${0.52 * hot})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},${0.22 * hot})`);
+    grad.addColorStop(0.85, `rgba(${r},${g},${b},${0.26 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.04 * hot})`);
     c.fillStyle = grad;
     c.fill(path);
     if (pockets) {
@@ -144,12 +145,20 @@ export function paintCone(ctx, L, guard, state = null) {
     ctx.fill(pockets);
     ctx.restore();
   }
-  // A thin bright edge over a faint dark one: the edge of the gaze reads on any floor, lit or dark.
-  ctx.strokeStyle = 'rgba(0,0,0,0.38)';
+  // A thin bright edge over a faint dark one, so the edge of the gaze reads on any floor, lit or
+  // dark; both fade out toward the end of his sight, where the beam itself dies away.
+  const fading = (rgb, a) => {
+    const e = ctx.createRadialGradient(gx, gy, 0, gx, gy, cone.range * s);
+    e.addColorStop(0, `rgba(${rgb},${a})`);
+    e.addColorStop(0.72, `rgba(${rgb},${a})`);
+    e.addColorStop(1, `rgba(${rgb},0)`);
+    return e;
+  };
+  ctx.strokeStyle = fading('0,0,0', 0.38);
   ctx.lineWidth = Math.max(3, s * 0.13);
   ctx.stroke(path);
   const pale = (c) => Math.round(c + (255 - c) * 0.2);
-  ctx.strokeStyle = `rgba(${pale(r)},${pale(g)},${pale(b)},0.95)`;
+  ctx.strokeStyle = fading(`${pale(r)},${pale(g)},${pale(b)}`, 0.95);
   ctx.lineWidth = Math.max(2, s * 0.08);
   ctx.stroke(path);
 }

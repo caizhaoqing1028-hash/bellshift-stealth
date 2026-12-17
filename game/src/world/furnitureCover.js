@@ -55,6 +55,7 @@ export const FURNITURE = {
   F: { kind: T_LOW, prop: 'fountain' },
   V: { kind: T_LOW, prop: 'barrel' },
   L: { kind: T_LOW, prop: 'lamp' },
+  l: { kind: T_LOW, prop: 'lamp' },
 };
 
 export const DOOR_TILES = {
@@ -65,6 +66,8 @@ export const DOOR_TILES = {
 };
 
 export const LAMP_RADIUS = 3.4;
+// A wall sconce: a smaller lamp whose pool lights a corner, not the room.
+export const SCONCE_RADIUS = 2.2;
 
 /** Build a room's local block from its template. Posts are patrol routes in interior coordinates. */
 export function parseRoom(template) {
@@ -103,7 +106,7 @@ export function parseRoom(template) {
       if (furniture) {
         kind[i] = furniture.kind;
         prop[i] = furniture.prop;
-        if (ch === 'L') lamps.push({ x: x + 0.5, y: y + 0.5, r: LAMP_RADIUS, lit: true });
+        if (ch === 'L' || ch === 'l') lamps.push({ x: x + 0.5, y: y + 0.5, r: ch === 'l' ? SCONCE_RADIUS : LAMP_RADIUS, lit: true });
         if (furniture.kind === T_HIDE) hides.push({ x, y, prop: furniture.prop });
       } else if (ch === '#') {
         kind[i] = T_WALL;
