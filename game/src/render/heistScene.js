@@ -43,7 +43,7 @@ export function paintHeistScene(ctx, L, state, time, view) {
   // The people hold their places first, base to hat (a guard's ? or ! above him included): the room
   // plates step aside for them, and every label (a guard's steps, a CLINK, a callout) keeps clear of them too.
   const u = figureUnit(L.s);
-  for (const body of [state.player, ...state.guards]) {
+  for (const body of state.status === 'escaped' ? state.guards : [state.player, ...state.guards]) {
     const tall = figureHeight(u, body.kind ?? 'thief') + u * 0.6;
     claimLabel({ x: L.ox + body.x * L.s - u * 0.62, y: L.oy + body.y * L.s - tall, w: u * 1.24, h: tall + u * 0.4 });
   }

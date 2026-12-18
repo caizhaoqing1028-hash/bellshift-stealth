@@ -155,6 +155,8 @@ export function thiefStatus(state) {
 }
 
 export function paintThief(ctx, L, state, time) {
+  // Out through the gate: the thief has left the house, and only the route home is drawn.
+  if (state.status === 'escaped') return;
   const thief = state.player;
   const s = L.s;
   const u = figureUnit(s);
@@ -196,7 +198,7 @@ export function paintThief(ctx, L, state, time) {
 }
 
 export function paintThiefTag(ctx, L, state) {
-  if (nearMissShowing(state) || hiddenFlashShowing(state)) return;
+  if (state.status === 'escaped' || nearMissShowing(state) || hiddenFlashShowing(state)) return;
   const thief = state.player;
   const s = L.s;
   const t = tokenSize(s);
