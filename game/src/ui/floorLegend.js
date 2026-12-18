@@ -6,11 +6,11 @@ import { FONT_SANS, FONT_SERIF } from '../render/housePainter.js';
 
 const ENTRIES = [
   ['cone', "a guard's gaze: walls and cover cut it"],
-  ['conewary', 'orange: wary · red: alarm'],
   ['low', 'mint: cover, crouch behind it'],
-  ['hide', '[E] badge: hide inside'],
   ['lamp', 'lamplight: you are seen'],
   ['dark', 'dark floor: you are safe'],
+  ['conewary', 'orange: wary · red: alarm'],
+  ['hide', '[E] badge: hide inside'],
   ['guardring', "a guard's steps, through walls"],
   ['heard', 'CLINK? he goes to the noise'],
 ];

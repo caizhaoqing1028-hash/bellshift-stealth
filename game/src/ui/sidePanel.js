@@ -1,5 +1,5 @@
-// The panels beside the house, never over it: the bell board, the watch, the key to the floor, the
-// heist's tip and its tally of near misses and alarms. One panel on the right for a wide house; for
+// The panels beside the house, never over it: the bell board, the watch, the escape plan, the key to
+// the floor, the heist's tip and its tally of near misses and alarms. One panel on the right for a wide house; for
 // a square house the bell board, the watch and the tip stand on its left, and the right holds the
 // key to the floor and the detection ladder.
 
@@ -9,6 +9,7 @@ import { paintWatchRoster } from './watchRoster.js';
 import { LEGEND_ROWS, paintFloorLegend } from './floorLegend.js';
 import { tipFor } from '../levels/heistTips.js';
 import { ALERT_LADDER_HEIGHT, paintAlertLadder } from './alertLadder.js';
+import { ESCAPE_PLAN_HEIGHT, paintEscapePlan } from './escapePlan.js';
 
 function card(ctx, x, y, w, h) {
   ctx.fillStyle = 'rgba(255,240,210,0.05)';
@@ -83,6 +84,14 @@ function stackTip(ctx, x, y, w, bottom, state) {
   return y + h + 8;
 }
 
+function stackEscapePlan(ctx, x, y, w, bottom, state) {
+  const h = ESCAPE_PLAN_HEIGHT;
+  if (y + h > bottom) return y;
+  card(ctx, x - 8, y, w + 16, h);
+  paintEscapePlan(ctx, x, y + 6, w, state);
+  return y + h + 8;
+}
+
 function stackLadder(ctx, x, y, w, bottom, state) {
   const h = ALERT_LADDER_HEIGHT;
   if (y + h > bottom) return y;
@@ -115,12 +124,14 @@ export function paintSidePanel(ctx, L, state, time) {
     const lw = q.w - 30;
     let ly = stackBellBoard(ctx, lx, q.y + 10, lw, state, time);
     ly = stackWatch(ctx, lx, ly, lw, state);
+    ly = stackEscapePlan(ctx, lx, ly, lw, q.y + q.h - 10, state);
     stackTip(ctx, lx, ly, lw, q.y + q.h - 10, state);
     const y = stackLegend(ctx, x, p.y + 10, w, bottom - ALERT_LADDER_HEIGHT - 24, true);
     stackLadder(ctx, x, y, w, bottom, state);
   } else {
     let y = stackBellBoard(ctx, x, p.y + 10, w, state, time);
     y = stackWatch(ctx, x, y, w, state);
+    y = stackEscapePlan(ctx, x, y, w, p.y + p.h - 44 - 112, state);
     stackLegend(ctx, x, y, w, p.y + p.h - 44);
   }
   paintTally(ctx, x, w, p.y + p.h - 18, state);

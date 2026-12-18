@@ -55,36 +55,78 @@ function paintHound(ctx, x, y, s, facing, guard) {
   ctx.restore();
 }
 
+/** A hex colour lightened (f > 0) toward white or darkened (f < 0) toward black. */
+function tint(hex, f) {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const ch = (v) => Math.round(f >= 0 ? v + (255 - v) * f : v * (1 + f));
+  return `rgb(${ch((n >> 16) & 255)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+}
+
+/**
+ * A person seen from above, facing +x before rotation: broad shoulders in a shaded coat, arms at the
+ * sides, a brimmed hat, and a face peeking out under the brim on the side he looks toward, so which
+ * way a guard faces reads even when his cone is cut short.
+ */
 function paintPerson(ctx, x, y, s, facing, coat, trim, hat) {
   ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.beginPath();
-  ctx.ellipse(x + s * 0.08, y + s * 0.12, s * 0.4, s * 0.34, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + s * 0.07, y + s * 0.1, s * 0.36, s * 0.44, facing, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(facing);
-  ctx.fillStyle = coat;
-  ctx.strokeStyle = 'rgba(20,10,10,0.95)';
-  ctx.lineWidth = Math.max(1.5, s * 0.07);
+  const edge = 'rgba(24,12,8,0.95)';
+  const line = Math.max(1.2, s * 0.045);
+  // Arms first, under the shoulders.
+  ctx.fillStyle = tint(coat, -0.28);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = line;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(s * 0.06, side * s * 0.36, s * 0.13, s * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // Shoulders and coat, lit from the upper left.
+  const body = ctx.createLinearGradient(-s * 0.3, -s * 0.4, s * 0.3, s * 0.4);
+  body.addColorStop(0, tint(coat, 0.28));
+  body.addColorStop(0.55, coat);
+  body.addColorStop(1, tint(coat, -0.32));
+  ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.ellipse(0, 0, s * 0.3, s * 0.4, 0, 0, Math.PI * 2);
+  ctx.ellipse(-s * 0.02, 0, s * 0.25, s * 0.38, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  // Livery: a band of trim across the shoulders.
   ctx.strokeStyle = trim;
   ctx.lineWidth = Math.max(1, s * 0.05);
   ctx.beginPath();
-  ctx.moveTo(s * 0.05, -s * 0.3);
-  ctx.lineTo(s * 0.05, s * 0.3);
+  ctx.ellipse(-s * 0.02, 0, s * 0.17, s * 0.3, 0, -Math.PI * 0.42, Math.PI * 0.42);
   ctx.stroke();
-  ctx.fillStyle = '#f0c9a0';
+  // Face under the hat, toward where he looks.
+  ctx.fillStyle = '#f1cba3';
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = line;
   ctx.beginPath();
-  ctx.arc(s * 0.1, 0, s * 0.17, 0, Math.PI * 2);
+  ctx.arc(s * 0.13, 0, s * 0.15, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
+  // Hat: a brim and a crown, a glint on top.
+  ctx.fillStyle = tint(hat, 0.3);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.13, s * 0.18, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
   ctx.fillStyle = hat;
   ctx.beginPath();
-  ctx.arc(s * 0.06, 0, s * 0.15, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.arc(-s * 0.02, 0, s * 0.095, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(20,10,10,0.9)';
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.beginPath();
+  ctx.arc(-s * 0.04, -s * 0.04, s * 0.04, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyes on the face's front edge.
+  ctx.fillStyle = 'rgba(20,10,10,0.92)';
   ctx.beginPath();
   ctx.arc(s * 0.22, -s * 0.06, s * 0.03, 0, Math.PI * 2);
   ctx.arc(s * 0.22, s * 0.06, s * 0.03, 0, Math.PI * 2);
@@ -104,13 +146,13 @@ export function paintGuard(ctx, L, guard, time) {
   const y = L.oy + guard.y * s;
   const big = t * 1.8;
   // A dark ring and a pale halo, so every guard stands out against any floor, lit or dark.
-  ctx.strokeStyle = 'rgba(10,6,4,0.75)';
-  ctx.lineWidth = Math.max(4, t * 0.24);
+  ctx.strokeStyle = 'rgba(10,6,4,0.55)';
+  ctx.lineWidth = Math.max(3, t * 0.18);
   ctx.beginPath();
   ctx.arc(x, y, t * 0.7, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,250,235,0.9)';
-  ctx.lineWidth = Math.max(2, t * 0.12);
+  ctx.strokeStyle = 'rgba(255,244,214,0.6)';
+  ctx.lineWidth = Math.max(1.5, t * 0.07);
   ctx.beginPath();
   ctx.arc(x, y, t * 0.7, 0, Math.PI * 2);
   ctx.stroke();
