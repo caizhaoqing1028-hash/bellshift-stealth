@@ -1,7 +1,8 @@
-// The people (and hounds) of the heist, standing on the map like painted miniatures (figurePainter):
-// guards in their household colours with a lantern glow, a suspicion ring round the base that fills
-// toward the alarm, a ? or ! over the head, a name tag and what they say; Latch (YOU) in bright cyan
-// with a glowing ring, tagged with what the house can see.
+// The figures of the heist, standing on the map like painted miniatures: the house's clockwork staff
+// (automatonPainter) in their household colours, with a lantern glow, a lens that glows the colour of
+// their gaze, a suspicion ring round the base that fills toward the alarm, a ? or ! overhead, a name
+// tag and what they say; Latch (YOU), the one living thief, in bright cyan with a glowing ring,
+// tagged with what the house can see.
 
 import { paintLantern } from './lightPainter.js';
 import { pill, FONT_SANS } from './housePainter.js';
@@ -9,7 +10,9 @@ import { isLit } from '../world/lightAndShadow.js';
 import { nearMissShowing } from '../fx/nearMissBanner.js';
 import { hiddenFlashShowing } from '../fx/interactPrompts.js';
 import { claimLabel } from './labelBoard.js';
-import { figureHeight, figureUnit, paintBase, paintStandingHound, paintStandingPerson } from './figurePainter.js';
+import { figureHeight, figureUnit, paintBase, paintStandingPerson } from './figurePainter.js';
+import { paintAutomaton, paintClockworkHound } from './automatonPainter.js';
+import { coneColor } from './conePainter.js';
 
 // People are drawn at least this many pixels to a tile, so on the whole-house view, where a tile is
 // small, every guard and the thief still read as a person at a glance.
@@ -54,16 +57,19 @@ export function paintGuard(ctx, L, guard, time) {
   paintBase(ctx, x, y, u, guard.facing, guard.type.coat);
   const walking = guard.state === 'patrol' || guard.state === 'return' || guard.state === 'search' || guard.state === 'investigate';
   const bob = walking ? Math.abs(Math.sin(time * 7 + guard.id * 1.7)) * u * 0.05 : 0;
+  const eye = coneColor(guard).join(',');
   if (guard.kind === 'hound') {
-    paintStandingHound(ctx, x, y, u, guard.facing, guard.type.coat, { bob });
+    paintClockworkHound(ctx, x, y, u, guard.facing, { bob, eye, time, livery: guard.type.coat });
     return;
   }
-  const item = guard.lantern ? 'lantern' : guard.kind === 'porter' ? 'keys' : guard.kind === 'warden' ? 'bell' : null;
-  paintStandingPerson(ctx, x, y, u, guard.facing, guard.kind, guard.type.coat, guard.type.trim, {
+  paintAutomaton(ctx, x, y, u, guard.facing, guard.kind, {
     bob,
-    item,
+    eye,
     time,
+    item: guard.lantern ? 'lantern' : guard.kind === 'porter' ? 'keys' : null,
     ringing: guard.kind === 'warden' && guard.state === 'alarm',
+    livery: guard.type.coat,
+    trim: guard.type.trim,
     hatColor: HAT[guard.kind] ?? HAT.footman,
   });
 }

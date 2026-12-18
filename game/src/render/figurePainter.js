@@ -1,22 +1,22 @@
-// The people of the house as standing figures, like painted miniatures on round bases: a footman in
-// red livery with his lantern, a porter in plum with a ring of keys, a bell-warden in teal with a
-// hand bell, a hound on all fours, and Latch the thief in a cyan hood and mask. Each stands on a base
-// whose notch points the way he looks; his face turns that way too, and a figure looking up the
-// screen shows the back of his head. Drawn in a unit u of about one tile.
+// The figures on the map, like painted miniatures on round bases. Latch the thief, the one living
+// soul in the house, in a cyan hood and mask; and the house's clockwork staff (automatonPainter.js).
+// Each stands on a base whose notch points the way he looks; a face or a lens turns that way too, and
+// a figure looking up the screen shows the back of its head. Drawn in a unit u of about one tile.
 
 const SKIN = '#f1cba3';
-const EDGE = 'rgba(22,12,6,0.95)';
+export const EDGE = 'rgba(22,12,6,0.95)';
 
 /** The figure unit for tile size s: about a tile, never too small to read nor too big to crowd. */
 export function figureUnit(s) {
-  return Math.max(33, Math.min(42, s * 1.08));
+  return Math.max(36, Math.min(46, s * 1.18));
 }
 
 /** How far above its base a standing figure reaches (hat included), in pixels. */
 export function figureHeight(u, kind = 'footman') {
   if (kind === 'hound') return 1.15 * u;
   if (kind === 'warden') return 2.2 * u;
-  return 1.95 * u;
+  if (kind === 'porter') return 1.7 * u;
+  return 1.98 * u;
 }
 
 /** A hex colour lightened (f > 0) toward white or darkened (f < 0) toward black. */
@@ -26,12 +26,12 @@ export function tint(hex, f) {
   return `rgb(${ch((n >> 16) & 255)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
 }
 
-function ellipse(ctx, x, y, rx, ry) {
+export function ellipse(ctx, x, y, rx, ry) {
   ctx.beginPath();
   ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2);
 }
 
-function capsule(ctx, x1, y1, x2, y2, r) {
+export function capsule(ctx, x1, y1, x2, y2, r) {
   const a = Math.atan2(y2 - y1, x2 - x1);
   ctx.beginPath();
   ctx.arc(x1, y1, r, a + Math.PI / 2, a - Math.PI / 2);
@@ -75,7 +75,7 @@ export function paintBase(ctx, x, y, u, facing, color) {
   ctx.stroke();
 }
 
-function paintHat(ctx, u, hat, color, trim) {
+export function paintHat(ctx, u, hat, color, trim) {
   const line = Math.max(1, u * 0.04);
   ctx.strokeStyle = EDGE;
   ctx.lineWidth = line;
@@ -136,7 +136,7 @@ function paintHat(ctx, u, hat, color, trim) {
   }
 }
 
-function paintItem(ctx, u, item, time, ringing) {
+export function paintItem(ctx, u, item, time, ringing) {
   const hx = 0.47 * u;
   const hy = -0.66 * u;
   ctx.strokeStyle = EDGE;
@@ -319,68 +319,5 @@ export function paintStandingPerson(ctx, x, y, u, facing, kind, coat, trim, opts
     ctx.fill();
   }
   paintHat(ctx, u, hat, opts.hatColor ?? '#1d1414', trim);
-  ctx.restore();
-}
-
-/** A hound standing side-on, feet at (x, y), facing left or right as it looks. */
-export function paintStandingHound(ctx, x, y, u, facing, coat, opts = {}) {
-  const side = Math.cos(facing) < 0 ? -1 : 1;
-  const line = Math.max(1.2, u * 0.045);
-  ctx.save();
-  ctx.translate(x, y - (opts.bob ?? 0));
-  ctx.scale(side * 1.1, 1.1);
-  ctx.strokeStyle = EDGE;
-  ctx.lineWidth = line;
-  // Legs.
-  ctx.fillStyle = tint(coat, -0.3);
-  for (const lx of [-0.34, -0.2, 0.16, 0.3]) {
-    ctx.beginPath();
-    ctx.roundRect(lx * u, -0.46 * u, 0.09 * u, 0.46 * u, 0.03 * u);
-    ctx.fill();
-    ctx.stroke();
-  }
-  // Tail.
-  ctx.strokeStyle = tint(coat, -0.15);
-  ctx.lineWidth = Math.max(2, u * 0.08);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-0.42 * u, -0.56 * u);
-  ctx.quadraticCurveTo(-0.62 * u, -0.66 * u, -0.6 * u, -0.86 * u);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
-  // Body.
-  const body = ctx.createLinearGradient(0, -0.75 * u, 0, -0.3 * u);
-  body.addColorStop(0, tint(coat, 0.25));
-  body.addColorStop(1, tint(coat, -0.3));
-  ctx.fillStyle = body;
-  ctx.strokeStyle = EDGE;
-  ctx.lineWidth = line;
-  ellipse(ctx, -0.02 * u, -0.56 * u, 0.46 * u, 0.2 * u);
-  ctx.fill();
-  ctx.stroke();
-  // Head, muzzle, ear, collar.
-  ctx.fillStyle = coat;
-  ctx.beginPath();
-  ctx.arc(0.44 * u, -0.8 * u, 0.17 * u, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = tint(coat, 0.3);
-  ellipse(ctx, 0.62 * u, -0.75 * u, 0.12 * u, 0.075 * u);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#140c08';
-  ctx.beginPath();
-  ctx.arc(0.73 * u, -0.77 * u, 0.035 * u, 0, Math.PI * 2);
-  ctx.arc(0.49 * u, -0.85 * u, 0.028 * u, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = tint(coat, -0.45);
-  ctx.beginPath();
-  ctx.ellipse(0.36 * u, -0.8 * u, 0.06 * u, 0.13 * u, 0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#c0392b';
-  ctx.lineWidth = Math.max(1.5, u * 0.05);
-  ctx.beginPath();
-  ctx.arc(0.4 * u, -0.72 * u, 0.15 * u, Math.PI * 0.35, Math.PI * 0.85);
-  ctx.stroke();
   ctx.restore();
 }

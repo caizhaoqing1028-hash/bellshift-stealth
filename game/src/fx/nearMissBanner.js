@@ -20,7 +20,7 @@ const KIND = {
 };
 
 // What the whole game holds, under its rule: every heist is checked solvable by tools/check-levels.mjs.
-export const HOUSE_COUNTS = '32 HEISTS · 4 FLOORS · 30 ROOMS · 4 GUARD KINDS · 4 TOOLS · EVERY HEIST PROVEN SOLVABLE';
+export const HOUSE_COUNTS = '32 HEISTS · 4 FLOORS · 30 ROOMS · 4 KINDS OF CLOCKWORK GUARD · 4 TOOLS · EVERY HEIST PROVEN SOLVABLE';
 
 function fitFont(ctx, text, weight, size, min, family, room) {
   ctx.font = `${weight} ${size}px ${family}`;

@@ -51,7 +51,7 @@ export function paintCampaignMap(ctx, w, h, selected, time) {
   for (const l of LEVELS) for (const gd of l.guards) guards.add(`${l.id}:${gd[1]}`);
   ctx.fillStyle = '#c9a24c';
   ctx.font = `700 14px ${FONT_SANS}`;
-  ctx.fillText(`${guards.size} guards on duty across the house · footmen, porters, hounds and bell-wardens`, 32, 110);
+  ctx.fillText(`${guards.size} clockwork guards on duty across the house · footmen, porters, hounds and bell-wardens`, 32, 110);
   // The size of the campaign, said big enough to read from across the room.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd36a';

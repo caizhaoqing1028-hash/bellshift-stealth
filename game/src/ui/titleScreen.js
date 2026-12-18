@@ -51,10 +51,10 @@ export function paintTitleScreen(ctx, w, h, time, backdrop = null) {
   ctx.font = `600 ${Math.round(Math.min(w, h) * 0.03)}px ${FONT_SANS}`;
   ctx.fillStyle = '#f3e3c0';
   ctx.fillText('Every bell, one room of Bellwether Hall slides into the empty shaft,', w / 2, h * 0.6);
-  ctx.fillText('carrying its guards, its cover and you.', w / 2, h * 0.6 + Math.min(w, h) * 0.04);
+  ctx.fillText('carrying its clockwork guards, its cover and you.', w / 2, h * 0.6 + Math.min(w, h) * 0.04);
   ctx.font = `700 ${Math.round(Math.min(w, h) * 0.022)}px ${FONT_SANS}`;
   ctx.fillStyle = '#c9a24c';
-  ctx.fillText(`${LEVELS.length} HEISTS · ${WINGS.length} FLOORS · ${ROOM_TEMPLATES.length} ROOMS · 4 KINDS OF GUARD`, w / 2, h * 0.78);
+  ctx.fillText(`${LEVELS.length} HEISTS · ${WINGS.length} FLOORS · ${ROOM_TEMPLATES.length} ROOMS · 4 KINDS OF CLOCKWORK GUARD`, w / 2, h * 0.78);
   ctx.fillStyle = Math.sin(time * 4) > 0 ? '#fff6dc' : '#b9a27a';
   ctx.fillText('PRESS ENTER OR CLICK TO BEGIN', w / 2, h * 0.88);
   ctx.textAlign = 'left';
