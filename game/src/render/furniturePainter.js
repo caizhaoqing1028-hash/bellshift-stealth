@@ -204,24 +204,82 @@ const DRAW = {
     ctx.fill();
   },
   table(ctx, x, y, w, h, s, rng) {
-    ctx.fillStyle = '#f1e6cf';
-    rounded(ctx, x + s * 0.06, y + s * 0.08, w - s * 0.12, h - s * 0.16, s * 0.12);
+    // A laid table: a linen cloth with a gold-trimmed hem, a claret runner down its length, place
+    // settings along both sides and candlesticks on the runner.
+    const tx = x + s * 0.06;
+    const ty = y + s * 0.08;
+    const tw = w - s * 0.12;
+    const th = h - s * 0.16;
+    const cloth = ctx.createLinearGradient(tx, ty, tx + tw * 0.4, ty + th);
+    cloth.addColorStop(0, '#fbf5e6');
+    cloth.addColorStop(1, '#e2d2ae');
+    ctx.fillStyle = cloth;
+    rounded(ctx, tx, ty, tw, th, s * 0.12);
     ctx.fill();
     ctx.strokeStyle = '#8b6a43';
     ctx.lineWidth = Math.max(1, s * 0.05);
     ctx.stroke();
-    const items = Math.max(1, Math.round((w * h) / (s * s)));
-    for (let i = 0; i < items; i += 1) {
-      const px = x + s * 0.3 + rng() * (w - s * 0.6);
-      const py = y + s * 0.3 + rng() * (h - s * 0.6);
-      ctx.fillStyle = rng() < 0.5 ? '#ffffff' : '#c9b37a';
-      ctx.beginPath();
-      ctx.arc(px, py, s * 0.11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(120,100,70,0.5)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    ctx.strokeStyle = 'rgba(201,162,76,0.8)';
+    ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.setLineDash([s * 0.08, s * 0.06]);
+    rounded(ctx, tx + s * 0.1, ty + s * 0.1, tw - s * 0.2, th - s * 0.2, s * 0.08);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const long = tw >= th;
+    const cx = tx + tw / 2;
+    const cy = ty + th / 2;
+    ctx.fillStyle = '#8e2f3f';
+    if (long) ctx.fillRect(tx + s * 0.25, cy - s * 0.13, tw - s * 0.5, s * 0.26);
+    else ctx.fillRect(cx - s * 0.13, ty + s * 0.25, s * 0.26, th - s * 0.5);
+    // Place settings: a plate with a rim, a goblet beside it.
+    const span = long ? tw : th;
+    const seats = Math.max(1, Math.floor((span - s * 0.4) / (s * 0.9)));
+    for (let i = 0; i < seats; i += 1) {
+      const t = (i + 0.5) / seats;
+      for (const side of [-1, 1]) {
+        if (Math.min(tw, th) < s * 1.4 && side === 1) continue;
+        const px = long ? tx + s * 0.2 + t * (tw - s * 0.4) : cx + side * Math.min(tw, th) * 0.3;
+        const py = long ? cy + side * Math.min(tw, th) * 0.3 : ty + s * 0.2 + t * (th - s * 0.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, s * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(120,100,70,0.6)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(201,162,76,0.7)';
+        ctx.beginPath();
+        ctx.arc(px, py, s * 0.08, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#d9b45a';
+        ctx.beginPath();
+        ctx.arc(px + s * 0.17, py - side * s * 0.08, s * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+    // Candlesticks on the runner, a warm flame each.
+    const candles = Math.max(1, Math.floor(span / (s * 2)));
+    for (let i = 0; i < candles; i += 1) {
+      const t = (i + 0.5) / candles;
+      const px = long ? tx + t * tw : cx;
+      const py = long ? cy : ty + t * th;
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, s * 0.35);
+      glow.addColorStop(0, 'rgba(255,230,160,0.7)');
+      glow.addColorStop(1, 'rgba(255,200,120,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(px, py, s * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c9a24c';
+      ctx.beginPath();
+      ctx.arc(px, py, s * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff6d0';
+      ctx.beginPath();
+      ctx.arc(px, py, s * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    rng();
   },
   sofa(ctx, x, y, w, h, s) {
     ctx.fillStyle = '#8e2f4a';
