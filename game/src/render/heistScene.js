@@ -13,6 +13,7 @@ import { paintRouteReplay } from './routeReplay.js';
 import { paintSoundRings } from '../fx/soundRings.js';
 import { paintLastSeenLabels, paintLastSeenMarkers } from '../fx/lastSeenMarkers.js';
 import { claimLabel, clearLabelBoard } from './labelBoard.js';
+import { figureHeight, figureUnit } from './figurePainter.js';
 import { paintOffscreenMarkers } from '../fx/offscreenMarkers.js';
 import { paintCoverShield } from '../fx/coverShield.js';
 import { paintHiddenFlash, paintInteractPrompts } from '../fx/interactPrompts.js';
@@ -32,13 +33,20 @@ export function paintHouseAlive(ctx, L, state, time) {
   for (const guard of state.guards) paintCone(ctx, L, guard, state);
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
-  for (const guard of state.guards) paintGuard(ctx, L, guard, time);
+  for (const guard of [...state.guards].sort((a, b) => a.y - b.y)) paintGuard(ctx, L, guard, time);
   paintRoomNames(ctx, L, state);
   paintGateLabels(ctx, L, state);
 }
 
 export function paintHeistScene(ctx, L, state, time, view) {
   clearLabelBoard();
+  // The people hold their places first, base to hat (a guard's ? or ! above him included): the room
+  // plates step aside for them, and every label (a guard's steps, a CLINK, a callout) keeps clear of them too.
+  const u = figureUnit(L.s);
+  for (const body of [state.player, ...state.guards]) {
+    const tall = figureHeight(u, body.kind ?? 'thief') + u * 0.6;
+    claimLabel({ x: L.ox + body.x * L.s - u * 0.62, y: L.oy + body.y * L.s - tall, w: u * 1.24, h: tall + u * 0.4 });
+  }
   ctx.save();
   ctx.beginPath();
   ctx.rect(L.map.x, L.map.y, L.map.w, L.map.h);
@@ -53,14 +61,13 @@ export function paintHeistScene(ctx, L, state, time, view) {
   paintNextSlide(ctx, L, state, time);
   paintSoundRings(ctx, L, state);
   paintLastSeenMarkers(ctx, L, state);
-  // The people hold their places first (a guard's ? or ! above him included): the room plates step
-  // aside for them, and every label after keeps clear of them too.
-  for (const body of [state.player, ...state.guards]) claimLabel({ x: L.ox + (body.x - 0.8) * L.s, y: L.oy + (body.y - 1.45) * L.s, w: 1.6 * L.s, h: 2.25 * L.s });
   // Room plates and gate names under the people, so a guard or the thief is never hidden by a name.
   paintRoomNames(ctx, L, state);
   paintGateLabels(ctx, L, state);
-  for (const guard of state.guards) paintGuard(ctx, L, guard, time);
-  paintThief(ctx, L, state, time);
+  // Figures nearer the bottom of the screen stand in front of those behind them.
+  const figures = state.guards.map((guard) => ({ y: guard.y, paint: () => paintGuard(ctx, L, guard, time) }));
+  figures.push({ y: state.player.y, paint: () => paintThief(ctx, L, state, time) });
+  figures.sort((a, b) => a.y - b.y).forEach((f) => f.paint());
   paintCoverShield(ctx, L, state);
   // Labels last, each keeping clear of the ones before it: room plates, then you, then the guards.
   paintNearMissMoment(ctx, L, state);
