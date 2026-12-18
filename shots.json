@@ -1,6 +1,6 @@
 [
   { "name": "1-near-miss.jpg", "query": "?shot=duck&level=I-4&bell=1&lead=2&at=19,4&stand=1.4&slide=0.45&routes=1" },
   { "name": "2-alarm-bell.jpg", "query": "?shot=alarm&level=IV-6&at=12&guard=warden&pick=1&ahead=3.8&bolt=60&after=0.2&zoom=closeup" },
-  { "name": "3-hidden-and-lured.jpg", "query": "?shot=lure&level=I-4&at=3,1,0&throw=18.40,11.00&routes=1&after=0.6" },
+  { "name": "3-thirty-two-heists.jpg", "query": "?shot=campaign&played=13" },
   { "name": "4-escaped.jpg", "query": "?shot=results&level=III-8&ride=1&played=23" }
 ]
