@@ -49,7 +49,7 @@ export function paintRoomNames(ctx, L, state) {
 /** Garden, wall, shaft and every room block (the sliding one on top). */
 export function paintHouse(ctx, L, state, time) {
   const house = state.house;
-  paintGarden(ctx, L);
+  paintGarden(ctx, L, house);
   paintOuterWall(ctx, L, house);
   paintGates(ctx, L, state);
   if (house.moving) {
