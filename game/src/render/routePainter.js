@@ -4,6 +4,7 @@
 
 import { patrolPoints } from '../guards/patrolRoutes.js';
 import { FONT_SANS } from './housePainter.js';
+import { nearMissShowing } from '../fx/nearMissBanner.js';
 
 function rgba(hex, a) {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -13,6 +14,9 @@ function rgba(hex, a) {
 export function paintPatrolRoutes(ctx, L, state, bright) {
   const s = L.s;
   for (const guard of state.guards) {
+    // The guard who has just lost the thief is the near-miss callout's subject: his loop waits until
+    // the callout is gone, so the moment reads clean.
+    if (nearMissShowing(state) && state.lastNearMiss.guard === guard.id) continue;
     const points = patrolPoints(state, guard);
     const color = guard.type.coat;
     const alpha = bright ? 0.95 : 0.55;

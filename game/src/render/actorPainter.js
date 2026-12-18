@@ -9,6 +9,13 @@ import { nearMissShowing } from '../fx/nearMissBanner.js';
 import { hiddenFlashShowing } from '../fx/interactPrompts.js';
 import { claimLabel } from './labelBoard.js';
 
+// People are drawn at least this many pixels to a tile, so on the whole-house view, where a tile is
+// small, every guard and the thief still read as a person at a glance.
+const TOKEN_MIN = 30;
+function tokenSize(s) {
+  return Math.max(s, TOKEN_MIN);
+}
+
 function suspicionColor(pct) {
   if (pct >= 100) return '#ff4b3e';
   if (pct >= 58) return '#ff8a2a';
@@ -92,40 +99,41 @@ export function paintGuardLight(ctx, L, guard, time) {
 
 export function paintGuard(ctx, L, guard, time) {
   const s = L.s;
+  const t = tokenSize(s);
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
-  const big = s * 1.8;
+  const big = t * 1.8;
   // A dark ring and a pale halo, so every guard stands out against any floor, lit or dark.
   ctx.strokeStyle = 'rgba(10,6,4,0.75)';
-  ctx.lineWidth = Math.max(4, s * 0.24);
+  ctx.lineWidth = Math.max(4, t * 0.24);
   ctx.beginPath();
-  ctx.arc(x, y, s * 0.7, 0, Math.PI * 2);
+  ctx.arc(x, y, t * 0.7, 0, Math.PI * 2);
   ctx.stroke();
   ctx.strokeStyle = 'rgba(255,250,235,0.9)';
-  ctx.lineWidth = Math.max(2, s * 0.12);
+  ctx.lineWidth = Math.max(2, t * 0.12);
   ctx.beginPath();
-  ctx.arc(x, y, s * 0.7, 0, Math.PI * 2);
+  ctx.arc(x, y, t * 0.7, 0, Math.PI * 2);
   ctx.stroke();
   if (guard.kind === 'hound') paintHound(ctx, x, y, big, guard.facing, guard);
   else paintPerson(ctx, x, y, big, guard.facing, guard.type.coat, guard.type.trim, guard.kind === 'porter' ? '#3a2552' : guard.kind === 'warden' ? '#0d4d45' : '#2a1414');
   if (guard.lantern) {
-    const lx = x + Math.cos(guard.facing + 0.9) * s * 0.36;
-    const ly = y + Math.sin(guard.facing + 0.9) * s * 0.36;
+    const lx = x + Math.cos(guard.facing + 0.9) * t * 0.36;
+    const ly = y + Math.sin(guard.facing + 0.9) * t * 0.36;
     ctx.fillStyle = '#fff0b0';
     ctx.beginPath();
-    ctx.arc(lx, ly, s * 0.09 + Math.sin(time * 13 + guard.id) * s * 0.01, 0, Math.PI * 2);
+    ctx.arc(lx, ly, t * 0.09 + Math.sin(time * 13 + guard.id) * t * 0.01, 0, Math.PI * 2);
     ctx.fill();
   }
   if (guard.suspicion > 1) {
     ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-    ctx.lineWidth = Math.max(3, s * 0.16);
+    ctx.lineWidth = Math.max(3, t * 0.16);
     ctx.beginPath();
-    ctx.arc(x, y, s * 0.92, 0, Math.PI * 2);
+    ctx.arc(x, y, t * 0.92, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = suspicionColor(guard.suspicion);
-    ctx.lineWidth = Math.max(2.5, s * 0.13);
+    ctx.lineWidth = Math.max(2.5, t * 0.13);
     ctx.beginPath();
-    ctx.arc(x, y, s * 0.92, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * guard.suspicion) / 100);
+    ctx.arc(x, y, t * 0.92, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * guard.suspicion) / 100);
     ctx.stroke();
   }
 }
@@ -133,30 +141,31 @@ export function paintGuard(ctx, L, guard, time) {
 /** Name tag, ? or !, and speech bubble, drawn above everything so they stay readable. */
 export function paintGuardTags(ctx, L, guard, state = null) {
   const s = L.s;
+  const t = tokenSize(s);
   const x = L.ox + guard.x * s;
   const y = L.oy + guard.y * s;
-  const fs = Math.min(15, Math.max(10, Math.round(s * 0.5)));
+  const fs = Math.min(15, Math.max(10, Math.round(t * 0.5)));
   const pct = Math.round(guard.suspicion);
   const trend = guard.cooling && guard.state !== 'alarm' ? ' ↓' : '';
   const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%${trend}` : guard.name.toUpperCase();
   // A guard off the edge of the close view keeps his tag off it too (it is only nudged in from the edge).
   const onScreen = x > L.map.x - s && x < L.map.x + L.map.w + s;
-  pill(ctx, label, x, y + s * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2, { inside: onScreen ? L.map : null, avoid: true });
+  pill(ctx, label, x, y + t * 0.98, `700 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.88)' : 'rgba(20,16,30,0.78)', 5, 2, { inside: onScreen ? L.map : null, avoid: true });
   let icon = null;
   if (guard.state === 'alarm') icon = { t: '!', bg: '#ff3b30' };
   else if (guard.state !== 'patrol' && guard.state !== 'return') icon = { t: '?', bg: '#ffb020' };
   else if (guard.suspicion > 8) icon = { t: '?', bg: '#ffd15a' };
   if (icon) {
-    const iy = y - s * 1.0;
+    const iy = y - t * 1.0;
     ctx.fillStyle = icon.bg;
     ctx.strokeStyle = '#1a0d00';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, iy, s * 0.36, 0, Math.PI * 2);
+    ctx.arc(x, iy, t * 0.36, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#1a0d00';
-    ctx.font = `900 ${Math.min(17, Math.round(s * 0.56))}px ${FONT_SANS}`;
+    ctx.font = `900 ${Math.min(17, Math.round(t * 0.56))}px ${FONT_SANS}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(icon.t, x, iy + 1);
@@ -166,11 +175,11 @@ export function paintGuardTags(ctx, L, guard, state = null) {
   // Nor need the guard who just lost you speak over the near-miss callout.
   const losing = state && nearMissShowing(state) && state.lastNearMiss.guard === guard.id;
   if (guard.bark && !splash && !losing) {
-    const by = y - s * (icon ? 1.75 : 1.2);
-    const font = `italic 600 ${Math.min(15, Math.max(10, Math.round(s * 0.52)))}px ${FONT_SANS}`;
+    const by = y - t * (icon ? 1.75 : 1.2);
+    const font = `italic 600 ${Math.min(15, Math.max(10, Math.round(t * 0.52)))}px ${FONT_SANS}`;
     ctx.font = font;
     const w = ctx.measureText(guard.bark.text).width + 14;
-    const h = Math.max(10, Math.round(s * 0.52)) + 8;
+    const h = Math.max(10, Math.round(t * 0.52)) + 8;
     ctx.fillStyle = 'rgba(255,252,240,0.96)';
     ctx.strokeStyle = 'rgba(40,30,20,0.9)';
     ctx.lineWidth = 1.5;
@@ -206,32 +215,33 @@ export function thiefStatus(state) {
 export function paintThief(ctx, L, state, time) {
   const thief = state.player;
   const s = L.s;
+  const t = tokenSize(s);
   const x = L.ox + thief.x * s;
   const y = L.oy + thief.y * s;
   const pulse = 0.5 + 0.5 * Math.sin(time * 5);
   // Latch wears the one colour no guard wears: bright cyan, ringed, so the eye finds you first.
-  const glow = ctx.createRadialGradient(x, y, s * 0.2, x, y, s * 1.3);
+  const glow = ctx.createRadialGradient(x, y, t * 0.2, x, y, t * 1.3);
   glow.addColorStop(0, 'rgba(60,220,255,0.45)');
   glow.addColorStop(1, 'rgba(60,220,255,0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(x, y, s * 1.3, 0, Math.PI * 2);
+  ctx.arc(x, y, t * 1.3, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = `rgba(90,230,255,${0.7 + pulse * 0.3})`;
-  ctx.lineWidth = Math.max(2.5, s * 0.14);
+  ctx.lineWidth = Math.max(2.5, t * 0.14);
   ctx.beginPath();
-  ctx.arc(x, y, s * (thief.hiding ? 0.85 : 0.82), 0, Math.PI * 2);
+  ctx.arc(x, y, t * (thief.hiding ? 0.85 : 0.82), 0, Math.PI * 2);
   ctx.stroke();
   if (!thief.hiding) {
-    paintPerson(ctx, x, y, s * (thief.mode === 'sneak' ? 1.4 : 1.55), thief.facing, '#22b8e8', '#ffffff', '#0b2a3a');
+    paintPerson(ctx, x, y, t * (thief.mode === 'sneak' ? 1.4 : 1.55), thief.facing, '#22b8e8', '#ffffff', '#0b2a3a');
   } else {
     ctx.fillStyle = 'rgba(110,255,210,0.9)';
     ctx.beginPath();
-    ctx.ellipse(x, y, s * 0.28, s * 0.16, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, t * 0.28, t * 0.16, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#10241c';
     ctx.beginPath();
-    ctx.arc(x, y, s * 0.09, 0, Math.PI * 2);
+    ctx.arc(x, y, t * 0.09, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -240,10 +250,11 @@ export function paintThiefTag(ctx, L, state) {
   if (nearMissShowing(state) || hiddenFlashShowing(state)) return;
   const thief = state.player;
   const s = L.s;
+  const t = tokenSize(s);
   const x = L.ox + thief.x * s;
   const y = L.oy + thief.y * s;
   const status = thiefStatus(state);
   const bg = { safe: 'rgba(20,90,70,0.92)', danger: 'rgba(200,40,30,0.95)', warn: 'rgba(170,110,10,0.92)', info: 'rgba(60,70,120,0.92)' }[status.tone];
-  const fs = Math.min(17, Math.max(12, Math.round(s * 0.62)));
-  pill(ctx, `YOU · ${status.text}`, x, y - s * 1.2, `900 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 7, 3, { inside: L.map, avoid: true });
+  const fs = Math.min(17, Math.max(12, Math.round(t * 0.62)));
+  pill(ctx, `YOU · ${status.text}`, x, y - t * 1.2, `900 ${fs}px ${FONT_SANS}`, '#ffffff', bg, 7, 3, { inside: L.map, avoid: true });
 }

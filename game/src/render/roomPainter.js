@@ -121,32 +121,14 @@ function paintCoverMarks(ctx, g, s) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
-  // A pale wash, a dark edge and a bright mint rim: cover reads as the lightest thing in a dark room.
-  ctx.fillStyle = hide ? 'rgba(160,255,220,0.14)' : 'rgba(160,255,220,0.2)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(0,22,15,0.75)';
-  ctx.lineWidth = Math.max(4, s * (hide ? 0.28 : 0.26));
+  // The furniture itself stays in plain sight, ringed by a dark edge and a slim mint rim: cover reads
+  // at a glance as the piece of furniture it is, even in a dark room.
+  ctx.strokeStyle = 'rgba(0,22,15,0.7)';
+  ctx.lineWidth = Math.max(3, s * 0.16);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(130,250,205,1)';
-  ctx.lineWidth = Math.max(2.5, s * (hide ? 0.17 : 0.15));
+  ctx.strokeStyle = 'rgba(130,250,205,0.95)';
+  ctx.lineWidth = Math.max(1.6, s * 0.085);
   ctx.stroke();
-  if (!hide) {
-    // Low cover is hatched in mint as well, so it reads as cover even in the dark.
-    ctx.save();
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(120,245,196,0.5)';
-    ctx.lineWidth = Math.max(1.2, s * 0.075);
-    const x0 = g.x * s;
-    const y0 = g.y * s;
-    const span = (g.w + g.h) * s;
-    ctx.beginPath();
-    for (let d = 0; d < span; d += s * 0.32) {
-      ctx.moveTo(x0 + d, y0);
-      ctx.lineTo(x0 + d - g.h * s, y0 + g.h * s);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
   if (hide) {
     const r = Math.max(4, s * 0.27);
     const bx = (g.x + g.w) * s - r * 0.9;
@@ -198,9 +180,8 @@ export function coverOverlay(room, s) {
   return canvas;
 }
 
-/** The room's painted block at tile size s (cached). */
-const ROOM_TINT = 0.55;
-
+/** The room's painted block at tile size s (cached). Each room keeps its own floor (oak, marble,
+ * terracotta, Delft tile...), so the rooms of the puzzle tell apart at a glance. */
 export function roomPicture(room, s) {
   const key = `${room.bp.id}:${s}`;
   if (cache.has(key)) return cache.get(key);
@@ -209,14 +190,6 @@ export function roomPicture(room, s) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = floorPattern(ctx, bp.floor, s);
   ctx.fillRect(0, 0, ROOM * s, ROOM * s);
-  // Each room's floor takes its own colour (the hue of its accent, the floor's own light and dark), so
-  // the rooms of the puzzle tell apart at a glance even at night.
-  ctx.save();
-  ctx.globalCompositeOperation = 'color';
-  ctx.globalAlpha = ROOM_TINT;
-  ctx.fillStyle = bp.accent;
-  ctx.fillRect(0, 0, ROOM * s, ROOM * s);
-  ctx.restore();
   paintRugs(ctx, bp, s);
   paintDoors(ctx, bp, s);
   paintWalls(ctx, bp, s);

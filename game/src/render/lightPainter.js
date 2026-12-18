@@ -6,7 +6,7 @@ import { ROOM } from '../world/furnitureCover.js';
 import { canvasOf } from './floorTextures.js';
 
 const cache = new Map();
-export const DUSK = 'rgba(8,12,36,0.66)';
+export const DUSK = 'rgba(10,14,40,0.46)';
 // Where a lamp's light stops counting as lit: 1 - (d / r)^1.6 falls to isLit's 0.18 here.
 const LIT_EDGE = Math.pow(0.82, 1 / 1.6);
 
@@ -25,7 +25,7 @@ export function roomLight(room, s) {
   const sc = shadeCanvas.getContext('2d');
   sc.fillStyle = DUSK;
   sc.fillRect(s, s, size - 2 * s, size - 2 * s);
-  sc.fillStyle = 'rgba(12,16,44,0.28)';
+  sc.fillStyle = 'rgba(12,16,44,0.24)';
   sc.fillRect(0, 0, size, s);
   sc.fillRect(0, size - s, size, s);
   sc.fillRect(0, s, s, size - 2 * s);

@@ -7,9 +7,10 @@ import { spaceFor } from '../world/slidingHouse.js';
 import { T_LOW } from '../world/furnitureCover.js';
 import { LOW_COVER_REACH, angleGap } from '../guards/visionCone.js';
 
-// Calm gazes are a pale cyan, so they never read as the warm lamplight they fall across.
+// Calm gazes are a bright straw yellow, a solid fan with a hard rim, so they read as a gaze and not
+// as the soft round glow of a lamp.
 const COLORS = {
-  calm: [150, 222, 255],
+  calm: [255, 226, 96],
   wary: [255, 148, 36],
   alarm: [255, 56, 46],
 };
@@ -112,14 +113,14 @@ export function paintCone(ctx, L, guard, state = null) {
     c.save();
     c.translate(dx, dy);
     const grad = c.createRadialGradient(gx, gy, s * 0.3, gx, gy, cone.range * s);
-    grad.addColorStop(0, `rgba(${r},${g},${b},${0.5 * hot})`);
-    grad.addColorStop(0.6, `rgba(${r},${g},${b},${0.28 * hot})`);
-    grad.addColorStop(1, `rgba(${r},${g},${b},${0.14 * hot})`);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${0.66 * hot})`);
+    grad.addColorStop(0.6, `rgba(${r},${g},${b},${0.48 * hot})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},${0.34 * hot})`);
     c.fillStyle = grad;
     c.fill(path);
     if (pockets) {
       c.globalCompositeOperation = 'destination-out';
-      c.fillStyle = 'rgba(0,0,0,0.92)';
+      c.fillStyle = 'rgba(0,0,0,0.8)';
       c.fill(pockets);
     }
     c.restore();
@@ -139,7 +140,7 @@ export function paintCone(ctx, L, guard, state = null) {
   if (pockets) {
     ctx.save();
     ctx.clip(path);
-    ctx.fillStyle = 'rgba(6,8,22,0.5)';
+    ctx.fillStyle = 'rgba(6,8,22,0.26)';
     ctx.fill(pockets);
     ctx.restore();
   }
