@@ -35,6 +35,11 @@ function unseenGuards(state) {
   return out;
 }
 
+/** Is this guard named on screen by his footsteps (heard through a wall, out of the thief's sight)? */
+export function namedBySteps(state, guard) {
+  return state.rings.some((r) => r.kind === 'guardStep' && r.guard === guard.id) && unseenGuards(state).has(guard.id);
+}
+
 export function paintSoundRings(ctx, L, state) {
   const s = L.s;
   const unseen = unseenGuards(state);

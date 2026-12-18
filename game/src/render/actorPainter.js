@@ -13,6 +13,7 @@ import { claimLabel } from './labelBoard.js';
 import { figureHeight, figureUnit, paintBase, paintStandingPerson } from './figurePainter.js';
 import { paintAutomaton, paintClockworkHound } from './automatonPainter.js';
 import { coneColor } from './conePainter.js';
+import { namedBySteps } from '../fx/soundRings.js';
 
 // People are drawn at least this many pixels to a tile, so on the whole-house view, where a tile is
 // small, every guard and the thief still read as a person at a glance.
@@ -88,7 +89,10 @@ export function paintGuardTags(ctx, L, guard, state = null) {
   const label = pct > 1 ? `${guard.name.toUpperCase()} ${pct}%${trend}` : guard.name.toUpperCase();
   // A guard off the edge of the close view keeps his tag off it too (it is only nudged in from the edge).
   const onScreen = x > L.map.x - s && x < L.map.x + L.map.w + s;
-  pill(ctx, label, x, y + u * 0.66, `800 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.9)' : 'rgba(30,20,13,0.9)', 5, 2, { inside: onScreen ? L.map : null, avoid: true });
+  // A calm guard whose steps already name him (STEPS · NAME, heard through the wall) needs no second tag.
+  if (pct > 1 || !state || !namedBySteps(state, guard)) {
+    pill(ctx, label, x, y + u * 0.66, `800 ${fs}px ${FONT_SANS}`, '#fff', pct >= 58 ? 'rgba(160,50,20,0.9)' : 'rgba(30,20,13,0.9)', 5, 2, { inside: onScreen ? L.map : null, avoid: true });
+  }
   let icon = null;
   if (guard.state === 'alarm') icon = { t: '!', bg: '#ff3b30' };
   else if (guard.state !== 'patrol' && guard.state !== 'return') icon = { t: '?', bg: '#ffb020' };
