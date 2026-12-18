@@ -123,11 +123,11 @@ function paintCoverMarks(ctx, g, s) {
   ctx.roundRect(g.x * s + inset, g.y * s + inset, g.w * s - inset * 2, g.h * s - inset * 2, s * 0.22);
   // The furniture itself stays in plain sight, ringed by a dark edge and a slim mint rim: cover reads
   // at a glance as the piece of furniture it is, even in a dark room.
-  ctx.strokeStyle = 'rgba(0,22,15,0.7)';
-  ctx.lineWidth = Math.max(3, s * 0.16);
+  ctx.strokeStyle = 'rgba(0,22,15,0.5)';
+  ctx.lineWidth = Math.max(2.6, s * 0.13);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(130,250,205,0.95)';
-  ctx.lineWidth = Math.max(1.6, s * 0.085);
+  ctx.strokeStyle = 'rgba(130,250,205,0.8)';
+  ctx.lineWidth = Math.max(1.4, s * 0.065);
   ctx.stroke();
   if (hide) {
     const r = Math.max(4, s * 0.27);

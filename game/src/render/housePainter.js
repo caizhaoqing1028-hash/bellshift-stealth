@@ -42,7 +42,7 @@ export function paintRoomNames(ctx, L, state) {
   for (const room of state.house.rooms) {
     const px = L.ox + room.x * s;
     const py = L.oy + room.y * s;
-    pill(ctx, room.bp.name.toUpperCase(), px + s * 1.1, py + s * 1.5, `800 ${Math.min(18, Math.max(11, Math.round(s * 0.66)))}px ${FONT_SERIF}`, '#fff2d6', 'rgba(14,18,32,0.82)', 6, 3, { align: 'left', along: s * 6 });
+    pill(ctx, room.bp.name.toUpperCase(), px + s * 1.1, py + s * 1.5, `800 ${Math.min(18, Math.max(11, Math.round(s * 0.66)))}px ${FONT_SERIF}`, '#fff2d6', 'rgba(24,16,12,0.82)', 6, 3, { align: 'left', along: s * 6 });
   }
 }
 

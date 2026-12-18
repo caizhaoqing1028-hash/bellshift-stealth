@@ -42,7 +42,7 @@ export function paintResultsCard(ctx, L, state, level, next) {
   const y = L.map.y + (L.map.h - h) / 2 + 10;
   ctx.fillStyle = 'rgba(8,6,10,0.35)';
   ctx.fillRect(L.map.x, L.map.y, L.map.w, L.map.h);
-  ctx.fillStyle = 'rgba(20,26,42,0.97)';
+  ctx.fillStyle = 'rgba(30,21,14,0.97)';
   ctx.strokeStyle = '#d8b35c';
   ctx.lineWidth = 3;
   ctx.beginPath();

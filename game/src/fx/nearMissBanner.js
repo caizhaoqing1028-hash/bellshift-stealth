@@ -19,27 +19,37 @@ const KIND = {
   info: { bg: 'rgba(30,36,60,0.92)', fg: '#e8ecff', size: 0.95 },
 };
 
-/** The one rule of the game, always on screen in its own strip under the top bar. */
+// What the whole game holds, under its rule: every heist is checked solvable by tools/check-levels.mjs.
+export const HOUSE_COUNTS = '32 HEISTS · 4 FLOORS · 30 ROOMS · 4 GUARD KINDS · 4 TOOLS · EVERY HEIST PROVEN SOLVABLE';
+
+function fitFont(ctx, text, weight, size, min, family, room) {
+  ctx.font = `${weight} ${size}px ${family}`;
+  while (size > min && ctx.measureText(text).width > room) {
+    size -= 1;
+    ctx.font = `${weight} ${size}px ${family}`;
+  }
+}
+
+/** The one rule of the game, always on screen on a parchment ribbon under the top bar, and under it
+ * what the game holds. */
 export function paintRuleRibbon(ctx, L) {
   const y = TOP_BAR;
   const g = ctx.createLinearGradient(0, y, 0, y + RULE_STRIP);
-  g.addColorStop(0, '#222c45');
-  g.addColorStop(1, '#161e31');
+  g.addColorStop(0, '#f6e8c6');
+  g.addColorStop(1, '#e4cd9c');
   ctx.fillStyle = g;
   ctx.fillRect(0, y, L.cw, RULE_STRIP);
-  ctx.fillStyle = 'rgba(201,162,76,0.55)';
-  ctx.fillRect(0, y + RULE_STRIP - 1, L.cw, 1);
+  ctx.fillStyle = '#8a6a2c';
+  ctx.fillRect(0, y + RULE_STRIP - 2, L.cw, 2);
   const text = 'EVERY BELL, ONE ROOM SLIDES INTO THE SHAFT, WITH ITS GUARDS, ITS COVER AND YOU';
-  let size = 17;
-  ctx.font = `800 ${size}px ${FONT_SERIF}`;
-  while (size > 12 && ctx.measureText(text).width > L.cw - 40) {
-    size -= 1;
-    ctx.font = `800 ${size}px ${FONT_SERIF}`;
-  }
-  ctx.fillStyle = '#ffe3a0';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, L.cw / 2, y + RULE_STRIP / 2 + 1);
+  fitFont(ctx, text, 800, 22, 13, FONT_SERIF, L.cw - 40);
+  ctx.fillStyle = '#2a170b';
+  ctx.fillText(text, L.cw / 2, y + 18);
+  fitFont(ctx, HOUSE_COUNTS, 800, 13, 9, FONT_SANS, L.cw - 40);
+  ctx.fillStyle = '#9a3412';
+  ctx.fillText(HOUSE_COUNTS, L.cw / 2, y + 38);
 }
 
 /** Where the banner stack starts: just under the rule ribbon. */

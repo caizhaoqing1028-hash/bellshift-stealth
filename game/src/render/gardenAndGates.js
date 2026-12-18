@@ -71,22 +71,27 @@ export function paintGateLabels(ctx, L, state) {
     const gw = (Math.max(...xs) - Math.min(...xs) + 1) * s;
     const gh = (Math.max(...ys) - Math.min(...ys) + 1) * s;
     const exit = gate.role === 'exit';
-    const label = exit ? (state.player.hasTreasure ? 'EXIT · OPEN' : 'EXIT · LOCKED') : 'ENTRY';
+    // The exit is a road sign with an arrow out of the house, the one place every heist ends.
+    const arrow = { N: '▲', S: '▼', W: '◀', E: '▶' }[gate.side] ?? '';
+    const label = exit ? `${arrow} EXIT · ${state.player.hasTreasure ? 'OPEN' : 'LOCKED'}` : 'ENTRY';
     const cx = gx + gw / 2;
     const cy = gy + gh / 2;
-    const font = `800 ${Math.min(16, Math.max(11, Math.round(s * 0.6)))}px ${FONT_SANS}`;
+    const font = exit
+      ? `900 ${Math.min(22, Math.max(14, Math.round(s * 0.75)))}px ${FONT_SANS}`
+      : `800 ${Math.min(16, Math.max(11, Math.round(s * 0.6)))}px ${FONT_SANS}`;
     ctx.font = font;
     const half = ctx.measureText(label).width / 2 + 10;
     let lx = cx;
     let ly = cy;
-    if (gate.side === 'N') ly = gy - 13;
-    if (gate.side === 'S') ly = gy + gh + 13;
+    const off = exit ? 17 : 13;
+    if (gate.side === 'N') ly = gy - off;
+    if (gate.side === 'S') ly = gy + gh + off;
     if (gate.side === 'W') lx = gx - half - 4;
     if (gate.side === 'E') lx = gx + gw + half + 4;
     if (lx - half < L.map.x + 2 || lx + half > L.map.x + L.map.w - 2) {
       lx = Math.max(L.map.x + half + 2, Math.min(L.map.x + L.map.w - half - 2, cx));
       ly = gy - 14;
     }
-    pill(ctx, label, lx, ly, font, exit ? '#0d2b1c' : '#141c2c', exit ? '#8ff0b8' : '#c2d3ff', 7, 4, { claim: true });
+    pill(ctx, label, lx, ly, font, exit ? '#06301c' : '#141c2c', exit ? '#5ff0a0' : '#c2d3ff', exit ? 10 : 7, exit ? 6 : 4, { claim: true });
   }
 }

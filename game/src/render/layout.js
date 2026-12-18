@@ -9,7 +9,7 @@
 import { CLOSE_TILES_ACROSS, CLOSEUP_TILES_ACROSS, followsThief } from './camera.js';
 
 export const TOP_BAR = 60;
-export const RULE_STRIP = 30;
+export const RULE_STRIP = 50;
 export const BOTTOM_BAR = 50;
 export const NARRATION_BAND = 40;
 
@@ -37,10 +37,10 @@ export function computeLayout(cw, ch, house, camera = null) {
     const tall = house.height * s;
     if (wide <= map.w * 1.1 && tall <= map.h * 1.1) {
       // A small house that nearly fits is shown whole and centred, with room round it for the gates
-      // and, along the bottom, for the narration line.
-      s = Math.min(s, Math.floor((map.h - 44 - NARRATION_BAND) / house.height), Math.floor((map.w - 70) / house.width));
+      // and their signs and, along the bottom, for the narration line.
+      s = Math.min(s, Math.floor((map.h - 64 - NARRATION_BAND) / house.height), Math.floor((map.w - 70) / house.width));
       ox = map.x + Math.floor((map.w - s * house.width) / 2);
-      oy = map.y + Math.floor((map.h - NARRATION_BAND - s * house.height) / 2);
+      oy = map.y + Math.floor((map.h - NARRATION_BAND - 20 - s * house.height) / 2);
     } else {
       const pad = Math.round(s * 1.4);
       ox = Math.round(clamp(map.x + map.w / 2 - camera.x * s, map.x + map.w - wide - pad, map.x + pad));
