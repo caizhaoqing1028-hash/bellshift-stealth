@@ -67,7 +67,11 @@ export function pill(ctx, text, x, y, font, fg, bg, padX = 6, padY = 3, opts = '
     const spot = freeLabelSpotAlong(left, top, w, h, o.along);
     left = spot.x;
     top = spot.y;
-  } else if (o.avoid) top = freeLabelSpot(left, top, w, h).y;
+  } else if (o.avoid) {
+    const spot = freeLabelSpot(left, top, w, h, o.inside ?? null);
+    left = spot.x;
+    top = spot.y;
+  }
   else if (o.claim) claimLabel({ x: left, y: top, w, h });
   paintPlate(ctx, left, top, w, h, bg);
   ctx.fillStyle = fg;

@@ -33,12 +33,22 @@ export function labelOverlap(r) {
   return area;
 }
 
-/** The nearest free place for a w x h label whose top-left would be (left, top); it is then held. */
-export function freeLabelSpot(left, top, w, h) {
+/**
+ * The nearest free place for a w x h label whose top-left would be (left, top); it is then held. It
+ * looks a step up or down first, then aside as well (kept within `bounds` when given), so in a crowded
+ * room a label still finds a clear place near its subject rather than lying on another.
+ */
+export function freeLabelSpot(left, top, w, h, bounds = null) {
   const step = h + 3;
-  for (let i = 0; i <= 8; i += 1) {
-    const k = i === 0 ? 0 : (i % 2 === 1 ? 1 : -1) * Math.ceil(i / 2);
-    const r = { x: left, y: top + k * step, w, h };
+  const side = w * 0.55 + 4;
+  const spots = [];
+  for (let i = -6; i <= 6; i += 1) {
+    for (let j = -2; j <= 2; j += 1) spots.push({ x: left + j * side, y: top + i * step, d: Math.hypot(j * side * 1.25, i * step) });
+  }
+  spots.sort((a, b) => a.d - b.d);
+  for (const spot of spots) {
+    const r = { x: spot.x, y: spot.y, w, h };
+    if (bounds && (r.x < bounds.x + 2 || r.x + w > bounds.x + bounds.w - 2 || r.y < bounds.y + 2 || r.y + h > bounds.y + bounds.h - 2)) continue;
     if (!hits(r)) {
       rects.push(r);
       return r;

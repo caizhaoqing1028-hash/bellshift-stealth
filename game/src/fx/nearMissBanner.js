@@ -71,10 +71,10 @@ export function paintBanners(ctx, L, state) {
       const pop = 1 + 0.25 * Math.max(0, 1 - b.age / 0.2);
       const size = Math.round(Math.min(68, L.map.w / 11) * pop);
       const box = pill(ctx, b.splash, x, y + size * 0.45, `900 ${size}px ${FONT_SANS}`, '#ffffff', 'rgba(196,20,20,0.96)', 26, 10);
+      // Under the one word, only who rang it: what to do now is in the narration line below the map.
       const line = pill(ctx, b.text, x, y + size * 0.45 + box.h / 2 + 18, `900 17px ${FONT_SANS}`, '#ffffff', 'rgba(110,8,8,0.95)', 12, 5);
-      pill(ctx, b.sub, x, y + size * 0.45 + box.h / 2 + 18 + line.h / 2 + 13, `700 13px ${FONT_SANS}`, '#ffffff', 'rgba(10,10,20,0.8)', 10, 3);
       ctx.globalAlpha = 1;
-      y += box.h + line.h + 48;
+      y += box.h + line.h + 30;
       continue;
     }
     const size = Math.round(18 * k.size);
