@@ -1,7 +1,47 @@
 // Type for the whole game: a bookish serif for names and titles, a clean sans for labels, and the
-// pill every label sits in so it reads over any floor.
+// pill every label sits in so it reads over any floor. Every pill is one family: a soft shadow under
+// it, its fill, and a hairline edge (gold on the dark plates, dark on the bright ones); a dark plate
+// is always the house's warm brown, never a cold one.
 
 import { claimLabel, freeLabelSpot, freeLabelSpotAlong } from './labelBoard.js';
+
+export const PLATE = 'rgba(30,20,13,0.9)';
+
+/** The colour as [r, g, b] (0-255) from #rrggbb, rgb() or rgba(). */
+function rgbOf(color) {
+  if (color.startsWith('#')) {
+    const n = Number.parseInt(color.slice(1, 7), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m = color.match(/rgba?\(([^)]+)\)/);
+  return m ? m[1].split(',').slice(0, 3).map(Number) : [128, 128, 128];
+}
+
+/** Is this a dark plate (as opposed to a bright, coloured one)? */
+export function isDarkPlate(color) {
+  const [r, g, b] = rgbOf(color);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 70;
+}
+
+/** A label plate in the house's family: its shadow, its fill (dark ones warm brown), a hairline edge. */
+export function paintPlate(ctx, left, top, w, h, bg, radius = h / 2) {
+  const dark = isDarkPlate(bg);
+  const [r, g, b] = rgbOf(bg);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.roundRect(left + 1, top + 2, w, h, radius);
+  ctx.fill();
+  ctx.fillStyle = dark && b > r ? PLATE : bg;
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, radius);
+  ctx.fill();
+  ctx.strokeStyle = dark ? 'rgba(232,196,106,0.5)' : 'rgba(30,16,6,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(left + 0.5, top + 0.5, w - 1, h - 1, Math.max(0, radius - 0.5));
+  ctx.stroke();
+  return { dark, rgb: [r, g, b] };
+}
 
 export const FONT_SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 export const FONT_SANS = '"Segoe UI", "Trebuchet MS", system-ui, sans-serif';
@@ -29,10 +69,7 @@ export function pill(ctx, text, x, y, font, fg, bg, padX = 6, padY = 3, opts = '
     top = spot.y;
   } else if (o.avoid) top = freeLabelSpot(left, top, w, h).y;
   else if (o.claim) claimLabel({ x: left, y: top, w, h });
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  ctx.roundRect(left, top, w, h, h / 2);
-  ctx.fill();
+  paintPlate(ctx, left, top, w, h, bg);
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

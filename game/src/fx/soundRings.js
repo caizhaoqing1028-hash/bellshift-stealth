@@ -7,6 +7,7 @@ import { FONT_SANS } from '../render/housePainter.js';
 import { spaceFor } from '../world/slidingHouse.js';
 import { clearSightLine } from '../world/lineOfSight.js';
 import { claimLabel, freeLabelSpot } from '../render/labelBoard.js';
+import { paintPlate } from '../render/textStyle.js';
 
 const STYLE = {
   step: { color: [140, 255, 215], label: null },
@@ -81,11 +82,10 @@ export function paintSoundRings(ctx, L, state) {
       const spot = freeLabelSpot(lx, ly, tw, th);
       const ty = spot.y + th / 2;
       const sx = spot.x + tw / 2;
-      ctx.fillStyle = 'rgba(26,18,12,0.88)';
-      ctx.beginPath();
-      ctx.roundRect(sx - tw / 2, ty - th / 2, tw, th, th / 2);
-      ctx.fill();
+      paintPlate(ctx, sx - tw / 2, ty - th / 2, tw, th, 'rgba(26,18,12,0.88)');
       ctx.fillStyle = 'rgb(255,190,95)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText(text, sx, ty + 0.5);
     }
     // While the ALARM BELL! slab says it, the bell's own ring need not.

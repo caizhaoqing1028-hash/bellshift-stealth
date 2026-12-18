@@ -4,7 +4,7 @@
 import { gateCentre } from '../world/tileGrid.js';
 import { pickupPosition } from '../items/treasureAndSilver.js';
 import { NARRATION_BAND, onMap } from '../render/layout.js';
-import { FONT_SANS } from '../render/textStyle.js';
+import { FONT_SANS, paintPlate } from '../render/textStyle.js';
 import { claimLabel, labelFree } from '../render/labelBoard.js';
 
 // The band along the bottom of the map holds the narration line; pointers stay above it.
@@ -52,13 +52,7 @@ function marker(ctx, L, x, y, text, fg, bg) {
     }
   }
   claimLabel({ x: bx, y: by, w, h });
-  ctx.fillStyle = bg;
-  ctx.strokeStyle = 'rgba(10,10,10,0.6)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(bx, by, w, h, h / 2);
-  ctx.fill();
-  ctx.stroke();
+  paintPlate(ctx, bx, by, w, h, bg);
   // The arrow, at the pill's left, turned toward the target.
   const ax = bx + 15;
   const ay = by + h / 2;
