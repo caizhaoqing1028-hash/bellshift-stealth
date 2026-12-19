@@ -17,6 +17,9 @@ export function paintPatrolRoutes(ctx, L, state, bright) {
     // The guard who has just lost the thief is the near-miss callout's subject: his loop waits until
     // the callout is gone, so the moment reads clean.
     if (nearMissShowing(state) && state.lastNearMiss.guard === guard.id) continue;
+    // A guard who has left his round (to look into a noise, to search, at the alarm) is not walking his
+    // loop, so it is not drawn until he heads back to it; press V to see every loop anyway.
+    if (!bright && guard.state !== 'patrol' && guard.state !== 'return') continue;
     const points = patrolPoints(state, guard);
     const color = guard.type.coat;
     const alpha = bright ? 0.95 : 0.55;

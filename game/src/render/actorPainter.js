@@ -143,6 +143,7 @@ export function paintGuardTags(ctx, L, guard, state = null) {
 /** What the house can see of the thief right now, in a word or two. */
 export function thiefStatus(state) {
   const thief = state.player;
+  if (state.status === 'escaped') return { text: 'ESCAPED', tone: 'safe' };
   if (thief.hiding) return { text: `HIDDEN IN THE ${thief.hiding.prop.toUpperCase()}`, tone: 'safe' };
   const watched = state.guards.some((g) => g.look && g.look.seen);
   if (watched) return { text: 'SEEN!', tone: 'danger' };
